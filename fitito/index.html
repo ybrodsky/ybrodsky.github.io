@@ -1,0 +1,1717 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Motor del Fitito 1980</title>
+<meta name="claude:search" content="Modelo 3D interactivo del motor de un Fiat 600 S argentino de 1980. Se puede desarmar y armar paso a paso, cortar en secciones, ver los cuatro tiempos en movimiento, consultar la ficha de cada pieza y escuchar el motor. Estética de manual de taller.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Manual de taller: escenario de dibujo técnico a pantalla completa, fichas laterales y banco de controles abajo */
+:root{--bg:#dfe3e6;--grid:rgba(22,45,66,.07);--panel:#f8f9fa;--ink:#14212d;--muted:#54636f;--line:#c4ccd2;--accent:#b92a1c;--accent-ink:#fff;--soft:#eaeef0;--display:"Barlow Condensed","Arial Narrow",sans-serif;--body:"Barlow",system-ui,sans-serif;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#11171d;--grid:rgba(180,210,235,.06);--panel:#1a232b;--ink:#e7edf1;--muted:#93a3b0;--line:#303c47;--accent:#ff6450;--accent-ink:#200501;--soft:#232e38;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#11171d;--grid:rgba(180,210,235,.06);--panel:#1a232b;--ink:#e7edf1;--muted:#93a3b0;--line:#303c47;--accent:#ff6450;--accent-ink:#200501;--soft:#232e38;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden}
+body{background:var(--bg) linear-gradient(var(--grid) 1px,transparent 1px) 0 0/28px 28px;background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);color:var(--ink);font:400 14px/1.45 var(--body)}
+#view{position:fixed;inset:0;touch-action:none}
+#view canvas{display:block}
+h1,h2,h3{font-family:var(--display);margin:0;line-height:1.1;text-wrap:balance}
+button,input,select{font:inherit;color:inherit}
+button{background:var(--soft);border:1px solid var(--line);border-radius:4px;padding:6px 11px;cursor:pointer;font-weight:500;white-space:nowrap}
+button:hover{border-color:var(--muted)}
+button:focus-visible,input:focus-visible,select:focus-visible,canvas:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button[aria-pressed="true"]{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+button.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
+input[type=range]{accent-color:var(--accent);width:100%;min-width:90px}
+input[type=checkbox]{accent-color:var(--accent)}
+.panel{position:fixed;background:var(--panel);border:1px solid var(--line);border-radius:6px;box-shadow:0 6px 22px rgba(0,0,0,.12)}
+#top{left:12px;right:12px;top:calc(10px + env(safe-area-inset-top));display:flex;align-items:center;gap:14px;padding:8px 12px;flex-wrap:wrap}
+#top h1{font-size:25px;font-weight:700}
+#top p{margin:0;color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums}
+#top .spacer{flex:1}
+#top .tools{display:flex;gap:6px;flex-wrap:wrap}
+#list{left:12px;width:248px;display:flex;flex-direction:column;overflow:hidden}
+#list header{padding:8px;border-bottom:1px solid var(--line)}
+#search{width:100%;padding:6px 9px;background:var(--bg);border:1px solid var(--line);border-radius:4px}
+#tree{overflow:auto;padding:4px 0 10px}
+#tree h3{font-size:13px;color:var(--muted);text-transform:uppercase;padding:10px 10px 3px;display:flex;align-items:center;gap:6px}
+#tree h3 i{width:10px;height:10px;border-radius:2px;display:inline-block}
+.row{display:flex;align-items:center;gap:6px;padding:0 8px 0 10px}
+.row button{background:none;border:0;border-radius:3px;padding:3px 4px;font-weight:400}
+.row .nm{flex:1;text-align:left;overflow:hidden;text-overflow:ellipsis}
+.row .nm:hover{background:var(--soft)}
+.row.sel .nm{background:var(--accent);color:var(--accent-ink)}
+.row input{margin:0}
+#info{right:12px;width:300px;overflow:auto;padding:14px 16px}
+#info h2{font-size:27px;font-weight:700;margin:2px 0 8px}
+#info .sys{font:600 13px var(--display);color:var(--accent);text-transform:uppercase}
+#info h3{font-size:16px;margin:14px 0 4px}
+#info p{margin:0 0 6px}
+#info dl{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;margin:6px 0;font-variant-numeric:tabular-nums}
+#info dt{color:var(--muted)}
+#info dd{margin:0;font-weight:500}
+#info .acts{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0 2px}
+#info .tip{border-left:3px solid var(--accent);padding-left:10px}
+#info .note{font-size:12.5px;color:var(--muted)}
+#info a{color:var(--accent)}
+#info .x{float:right;padding:2px 8px}
+#dock{left:272px;right:324px;bottom:calc(12px + env(safe-area-inset-bottom));padding:0;max-height:46vh;display:flex;flex-direction:column}
+#tabs{display:flex;border-bottom:1px solid var(--line);overflow-x:auto;flex:none}
+#tabs button{flex:1;background:none;border:0;border-bottom:3px solid transparent;border-radius:0;font:600 17px var(--display);padding:7px 10px}
+#tabs button[aria-selected="true"]{border-bottom-color:var(--accent)}
+.pane{padding:10px 12px;overflow:auto}
+.pane[hidden]{display:none}
+.line{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
+.line:last-child{margin-bottom:0}
+.line label{display:flex;align-items:center;gap:6px}
+.line .grow{flex:1;min-width:140px}
+.caption{margin:0;color:var(--muted);min-height:2.9em}
+.caption b{color:var(--ink)}
+.num{font:600 20px var(--display);font-variant-numeric:tabular-nums;min-width:86px}
+#timeline{width:100%;height:92px;display:block;cursor:ew-resize;touch-action:none;margin-bottom:8px;border-radius:3px}
+#tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--panel);padding:3px 8px;border-radius:3px;font-size:13px;display:none;z-index:5;white-space:nowrap}
+#labels{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+.lbl{position:absolute;transform:translate(-50%,-50%);background:var(--panel);border:1px solid var(--line);border-radius:3px;padding:1px 6px;font:600 13px var(--display);white-space:nowrap}
+#loading{position:fixed;inset:0;display:grid;place-items:center;text-align:center;font:600 22px var(--display);color:var(--muted);padding:24px}
+.only-narrow{display:none}
+@media (max-width:900px){
+ #top{gap:8px;padding:6px 8px;left:8px;right:8px;top:calc(6px + env(safe-area-inset-top))}
+ #top h1{font-size:20px}
+ #top p,#top .spacer{display:none}
+ #top .tools button{padding:4px 8px}
+ .only-narrow{display:inline-block}
+ #list{left:8px;right:8px;width:auto;z-index:4}
+ #list:not(.open){display:none}
+ #info{left:8px;right:8px;width:auto;max-height:34vh;z-index:3}
+ #info:not(.open){display:none}
+ #dock{left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));max-height:40vh}
+ #tabs button{font-size:15px}
+}
+@media (min-width:901px) and (max-width:1150px){#list{width:200px}#info{width:250px}#dock{left:224px;right:274px}}
+</style>
+</head>
+<body>
+<div id="view"></div>
+<div id="labels"></div>
+<div id="loading">Armando el motor…</div>
+
+<div id="top" class="panel">
+  <h1>Motor del Fitito 1980</h1>
+  <p>Fiat 600 S · 4 cilindros en línea · 843 cm³ · 32 CV a 4.800 rpm</p>
+  <span class="spacer"></span>
+  <div class="tools">
+    <button id="bList" class="only-narrow" aria-pressed="false">Piezas</button>
+    <button id="bStart" class="primary">Arrancar motor</button>
+    <button id="bLabels" aria-pressed="false">Etiquetas</button>
+    <button id="bXray" aria-pressed="false">Rayos X</button>
+    <button id="bHome">Centrar</button>
+    <button id="bAbout">Ficha</button>
+  </div>
+</div>
+
+<nav id="list" class="panel" aria-label="Lista de piezas">
+  <header><input id="search" type="search" placeholder="Buscar pieza" aria-label="Buscar pieza"></header>
+  <div id="tree"></div>
+</nav>
+
+<aside id="info" class="panel" aria-live="polite"></aside>
+
+<section id="dock" class="panel">
+  <div id="tabs" role="tablist">
+    <button role="tab" id="t-exp" aria-selected="true" data-p="p-exp">Despiece</button>
+    <button role="tab" id="t-cut" aria-selected="false" data-p="p-cut">Cortes</button>
+    <button role="tab" id="t-run" aria-selected="false" data-p="p-run">Funcionamiento</button>
+    <button role="tab" id="t-snd" aria-selected="false" data-p="p-snd">Sonido</button>
+  </div>
+
+  <div class="pane" id="p-exp">
+    <div class="line">
+      <button id="bDis" class="primary">Desarmar</button>
+      <button id="bAsm">Armar</button>
+      <button id="bPrev" aria-label="Paso anterior">‹ Paso</button>
+      <button id="bNext" aria-label="Paso siguiente">Paso ›</button>
+      <label class="grow"><input id="sExp" type="range" min="0" max="1000" value="0" aria-label="Avance del despiece"></label>
+    </div>
+    <p class="caption" id="stepText"></p>
+  </div>
+
+  <div class="pane" id="p-cut" hidden>
+    <div class="line" id="cutAxes">
+      <button data-axis="none" aria-pressed="true">Sin corte</button>
+      <button data-axis="x" aria-pressed="false">Transversal</button>
+      <button data-axis="z" aria-pressed="false">Longitudinal</button>
+      <button data-axis="y" aria-pressed="false">Horizontal</button>
+    </div>
+    <div class="line">
+      <label class="grow">Posición <input id="sCut" type="range" min="0" max="1000" value="500"></label>
+      <button id="bFlip" aria-pressed="false">Invertir</button>
+      <label><input type="checkbox" id="cWhole" checked> Piezas móviles enteras</label>
+    </div>
+    <div class="line" id="cutPresets">
+      <button data-pre="c1">Cilindro 1</button>
+      <button data-pre="c3">Cilindro 3</button>
+      <button data-pre="bores">Los 4 cilindros</button>
+      <button data-pre="rods">Varillas y levas</button>
+      <button data-pre="timing">Cadena de distribución</button>
+    </div>
+  </div>
+
+  <div class="pane" id="p-run" hidden>
+    <div class="line">
+      <button id="bPlay">▶ Mover</button>
+      <label>Vista <select id="selSlow">
+        <option value="0.0033">Cuadro a cuadro</option>
+        <option value="0.0125" selected>Cámara lenta</option>
+        <option value="0.05">Media</option>
+        <option value="1">Tiempo real</option>
+      </select></label>
+      <label class="grow">Régimen <input id="sRpm" type="range" min="750" max="5200" value="900" step="10"></label>
+      <span class="num" id="rpmOut">900 rpm</span>
+    </div>
+    <canvas id="timeline" tabindex="0" role="slider" aria-label="Ángulo del cigüeñal, 0 a 720 grados" aria-valuemin="0" aria-valuemax="720"></canvas>
+    <div class="line" id="strokes">
+      <span>Ver en el cilindro 1:</span>
+      <button data-st="2">1 · Admisión</button>
+      <button data-st="3">2 · Compresión</button>
+      <button data-st="0">3 · Explosión</button>
+      <button data-st="1">4 · Escape</button>
+    </div>
+    <div class="line"><label><input type="checkbox" id="cFlow"> Mostrar flujos de mezcla, gases, aceite y agua</label></div>
+    <p class="caption" id="runText">Arrastrá sobre el diagrama para girar el cigüeñal a mano. Orden de encendido: <b>1-3-4-2</b>.</p>
+  </div>
+
+  <div class="pane" id="p-snd" hidden>
+    <div class="line">
+      <button id="bSnd" aria-pressed="true">Sonido activado</button>
+      <label class="grow">Volumen <input id="sVol" type="range" min="0" max="100" value="70"></label>
+      <button id="bRev" class="primary">Mantené para acelerar</button>
+    </div>
+    <div class="line"><label><input type="checkbox" id="cSync"> Una explosión audible por cada chispa que se ve (cámara lenta)</label></div>
+    <p class="caption">El sonido se genera en tu navegador: explosiones, válvulas, ventilador, burro de arranque y herramientas al desarmar. Arrancá el motor para escucharlo.</p>
+  </div>
+</section>
+<div id="tip"></div>
+
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}
+</script>
+<script>
+addEventListener('error',e=>{const l=document.getElementById('loading');if(l&&!window.__ready)l.textContent='No se pudo cargar el visor. Necesita conexión a internet (para three.js) y un navegador con WebGL.';},true);
+</script>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
+
+const $ = id => document.getElementById(id);
+const PI = Math.PI, TAU = PI*2, DEG = PI/180;
+const clamp = (v,a,b) => Math.min(b, Math.max(a, v));
+const mod = (v,m) => ((v % m) + m) % m;
+const smooth = t => t*t*(3-2*t);
+const V = (x,y,z) => new THREE.Vector3(x,y,z);
+
+/* ====== Medidas (1 unidad = 1 cm). Origen en el eje del cigüeñal; +X polea, +Z árbol de levas.
+   Fuentes: acotadas en el manual de taller Fiat 850 (mismo diámetro y carrera) o medidas
+   a escala sobre sus cortes (±3 mm). Ver la ficha del visor. ====== */
+const BORE_R = 3.25, THROW = 3.175, ROD = 11, COMP_H = 3.1;
+const CYL_X = [10.8, 3.6, -3.6, -10.8];          // paso de 72 mm
+const MAIN_X = [14.6, 0, -14.4];
+const FIRE = [0, 540, 180, 360];                 // ángulo de explosión de cada cilindro: orden 1-3-4-2
+const CAM = {y:6.2, z:5.7, base:1.4, lift:.5};
+const DECK = THROW + ROD + COMP_H;               // 17,275
+const HEAD0 = DECK + .2, HEAD1 = 24.3;           // cara inferior y superior de la culata
+/* Válvulas inclinadas 13° hacia el árbol de levas. s = distancia sobre el eje desde la cara */
+const VALVE = {ang:13*DEG, y:18.35, z:-.3, tip:9.4};
+VALVE.c = Math.cos(VALVE.ang); VALVE.s = Math.sin(VALVE.ang);
+const vAt = s => ({y: VALVE.y + s*VALVE.c, z: VALVE.z + s*VALVE.s});
+const ROCK = {y:26.75, z:4.35, push:1.7, val:2.6};
+const PUSH = {z0:5.75, z1:ROCK.z+ROCK.push, y1:ROCK.y-.55};
+const VALVES = [];                               // E I I E E I I E
+CYL_X.forEach((x,i) => {
+  const exFirst = i===0 || i===2;
+  VALVES.push({cyl:i, type: exFirst?'E':'I', x:x+1.5});
+  VALVES.push({cyl:i, type: exFirst?'I':'E', x:x-1.5});
+});
+/* Distribución de referencia (Fiat 600 D): adm. 4°/34°, esc. 29°/1° */
+const TIMING = {E:[151,361], I:[356,574]};
+function liftAt(type, phase){
+  let [a,b] = TIMING[type];
+  let p = mod(phase - a, 720), d = b - a;
+  return p < d ? CAM.lift * Math.pow(Math.sin(PI*p/d), 1.5) : 0;
+}
+
+/* ====== Geometría ====== */
+const box = (w,h,d,x=0,y=0,z=0) => new THREE.BoxGeometry(w,h,d).translate(x,y,z);
+function cyl(r, len, axis='y', x=0, y=0, z=0, r2=r, seg=32){
+  const g = new THREE.CylinderGeometry(r2, r, len, seg);
+  if(axis==='x') g.rotateZ(-PI/2);
+  if(axis==='z') g.rotateX(PI/2);
+  return g.translate(x,y,z);
+}
+/* Sólido de revolución sobre Y con aristas vivas. Perfil [r,y]: recorrer con el material a la izquierda */
+function lathe(profile, seg=40){
+  const pos = [], nor = [];
+  for(let i=0;i<profile.length-1;i++){
+    const [r0,y0] = profile[i], [r1,y1] = profile[i+1];
+    let nr = y1-y0, ny = -(r1-r0); const l = Math.hypot(nr,ny); if(!l || (r0===0&&r1===0)) continue; nr/=l; ny/=l;
+    for(let s=0;s<seg;s++){
+      const a = s/seg*TAU, b = (s+1)/seg*TAU;
+      const p = (r,y,t) => [r*Math.sin(t), y, r*Math.cos(t)];
+      const n = t => [nr*Math.sin(t), ny, nr*Math.cos(t)];
+      const q = [[r0,y0,a],[r0,y0,b],[r1,y1,b],[r1,y1,a]];
+      for(const k of [0,1,2,0,2,3]){ pos.push(...p(...q[k])); nor.push(...n(q[k][2])); }
+    }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos,3));
+  g.setAttribute('normal', new THREE.Float32BufferAttribute(nor,3));
+  return g;
+}
+const tubeRing = (ri,ro,y0,y1,seg) => lathe([[ri,y0],[ro,y0],[ro,y1],[ri,y1],[ri,y0]], seg);
+function ringX(ri,ro,x0,x1){ return tubeRing(ri,ro,x0,x1).rotateZ(-PI/2); }
+/* Cavidad dentro de un sólido: caras hacia adentro (en corte se ve el conducto) */
+function invert(g){
+  g = g.index ? g.toNonIndexed() : g.clone();
+  for(const name of ['position','normal','uv']){
+    const a = g.getAttribute(name); if(!a) continue;
+    const s = a.itemSize, d = a.array;
+    for(let i=0;i<a.count;i+=3) for(let k=0;k<s;k++){ const t=d[(i+1)*s+k]; d[(i+1)*s+k]=d[(i+2)*s+k]; d[(i+2)*s+k]=t; }
+    if(name==='normal') for(let i=0;i<d.length;i++) d[i]=-d[i];
+  }
+  return g;
+}
+function poly(pts){ const s = new THREE.Shape(); pts.forEach((p,i)=> i?s.lineTo(p[0],p[1]):s.moveTo(p[0],p[1])); s.closePath(); return s; }
+const rect = (x0,y0,x1,y1) => poly([[x0,y0],[x1,y0],[x1,y1],[x0,y1]]);
+function circlePath(x,y,r){ const p = new THREE.Path(); p.absarc(x,y,r,0,TAU,true); return p; }
+function rrect(x0,y0,x1,y1,r){
+  const s = new THREE.Shape();
+  s.moveTo(x0+r,y0); s.lineTo(x1-r,y0); s.quadraticCurveTo(x1,y0,x1,y0+r); s.lineTo(x1,y1-r); s.quadraticCurveTo(x1,y1,x1-r,y1);
+  s.lineTo(x0+r,y1); s.quadraticCurveTo(x0,y1,x0,y1-r); s.lineTo(x0,y0+r); s.quadraticCurveTo(x0,y0,x0+r,y0); return s;
+}
+const ex = (shape, depth) => new THREE.ExtrudeGeometry(shape, {depth, bevelEnabled:false, curveSegments:24});
+/* planta (x,z) extruida en vertical */
+const exY = (shape,y0,y1) => ex(shape, y1-y0).rotateX(PI/2).translate(0,y1,0);
+/* perfil (z,y) extruido a lo largo del cigüeñal */
+const exX = (shape,x0,x1) => ex(shape, x1-x0).rotateY(-PI/2).translate(x1,0,0);
+/* perfil (x,y) extruido en z */
+const exZ = (shape,z0,z1) => ex(shape, z1-z0).translate(0,0,z0);
+
+/* Tubo con tapas */
+function pipe(points, r, seg=48){
+  const curve = points.length===2 ? new THREE.LineCurve3(V(...points[0]), V(...points[1]))
+    : new THREE.CatmullRomCurve3(points.map(p=>V(...p)), false, 'catmullrom', .4);
+  const list = [new THREE.TubeGeometry(curve, seg, r, 14, false)];
+  for(const t of [0,1]){
+    const dir = curve.getTangentAt(t).multiplyScalar(t?1:-1);
+    const c = new THREE.CircleGeometry(r, 14);
+    c.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(V(0,0,1), dir));
+    c.translate(...curve.getPointAt(t).toArray());
+    list.push(c);
+  }
+  return list;
+}
+function gearShape(ro, rr, n){
+  const pts = [];
+  for(let i=0;i<n;i++){
+    const a = i/n*TAU, s = TAU/n;
+    [[rr,0],[ro,.22],[ro,.48],[rr,.7]].forEach(([r,k]) => pts.push([r*Math.sin(a+k*s), r*Math.cos(a+k*s)]));
+  }
+  return poly(pts);
+}
+/* Lazo tangente a dos círculos en el plano (y,z): cadena, correas y tapa de distribución */
+function beltLoop(A, B){
+  const du = B.y-A.y, dv = B.z-A.z, D = Math.hypot(du,dv), phi = Math.atan2(dv,du), beta = Math.acos((A.r-B.r)/D);
+  const at = (C,a) => [C.y + C.r*Math.cos(a), C.z + C.r*Math.sin(a)];
+  const segs = [];
+  const arc = (C,a0,a1) => segs.push({len:C.r*(a1-a0), f:t=>at(C, a0+(a1-a0)*t)});
+  const line = (p,q) => segs.push({len:Math.hypot(q[0]-p[0],q[1]-p[1]), f:t=>[p[0]+(q[0]-p[0])*t, p[1]+(q[1]-p[1])*t]});
+  arc(A, phi+beta, phi-beta+TAU);
+  line(at(A,phi-beta), at(B,phi-beta));
+  arc(B, phi-beta, phi+beta);
+  line(at(B,phi+beta), at(A,phi+beta));
+  const total = segs.reduce((s,g)=>s+g.len,0);
+  return {length:total, at(s){ s = mod(s,total); for(const g of segs){ if(s<=g.len) return g.f(s/g.len); s-=g.len; } return segs[0].f(0); }};
+}
+
+/* ====== Escena ====== */
+const view = $('view');
+const renderer = new THREE.WebGLRenderer({antialias:true, alpha:true, powerPreference:'high-performance'});
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.localClippingEnabled = true;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+view.appendChild(renderer.domElement);
+const scene = new THREE.Scene();
+const pm = new THREE.PMREMGenerator(renderer);
+scene.environment = pm.fromScene(new RoomEnvironment(), .04).texture;
+scene.environmentIntensity = .75;
+const camera = new THREE.PerspectiveCamera(32, 1, 1, 2000);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true; controls.dampingFactor = .09; controls.minDistance = 14; controls.maxDistance = 600;
+const sun = new THREE.DirectionalLight(0xffffff, 1.5); sun.position.set(40,70,30); scene.add(sun);
+const fill = new THREE.DirectionalLight(0xbcd4ff, .7); fill.position.set(-50,10,-40); scene.add(fill);
+
+const engine = new THREE.Group(); scene.add(engine);
+
+/* ====== Corte ====== */
+const cutPlane = new THREE.Plane(V(-1,0,0), 1e6);
+const noPlane = new THREE.Plane(V(0,1,0), 1e6);
+
+function makeMat(o){
+  const m = new THREE.MeshStandardMaterial({color:o.color, metalness:o.metal??.65, roughness:o.rough??.42, side:THREE.DoubleSide, clippingPlanes:[noPlane]});
+  const sc = new THREE.Color(o.sect ?? o.color);
+  const u = {uSect:{value:new THREE.Vector3()}, uCut:{value:0}};
+  const srgb = sc.clone().convertLinearToSRGB(); u.uSect.value.set(srgb.r, srgb.g, srgb.b);
+  m.onBeforeCompile = sh => {
+    Object.assign(sh.uniforms, u);
+    sh.fragmentShader = 'uniform vec3 uSect;\nuniform float uCut;\n' + sh.fragmentShader.replace('#include <dithering_fragment>',
+      `#include <dithering_fragment>
+       if(uCut>0.5 && !gl_FrontFacing){ float h = step(0.72, fract((gl_FragCoord.x+gl_FragCoord.y)/11.0)); gl_FragColor = vec4(uSect*(1.0-0.38*h), gl_FragColor.a); }`);
+  };
+  m.customProgramCacheKey = () => 'sect';
+  m.userData.u = u;
+  return m;
+}
+
+/* ====== Registro de piezas ====== */
+const SYSTEMS = {
+  bloque:['Bloque y tapas','#8a9299'], movil:['Tren alternativo','#d07a1e'], dist:['Distribución','#1f8a70'],
+  culata:['Culata','#5577aa'], alim:['Alimentación y escape','#a8682c'], enc:['Encendido','#b92a1c'],
+  lub:['Lubricación','#c99a12'], ref:['Refrigeración','#2b7bb9'], elec:['Electricidad y embrague','#6b5b95']
+};
+const PARTS = new Map(), PIECES = [];
+function part(id, meta){
+  const P = {id, ...meta, pieces:[], visible:true};
+  PARTS.set(id, P);
+  return P;
+}
+/* opt: {e:[x,y,z] despiece, color, metal, rough, sect, tag, moving, long, shell} */
+function piece(P, opt={}){
+  const o = {...P.style, ...opt};
+  const pc = {part:P, e:V(...(o.e||[0,0,0])), tag:o.tag||'', moving:!!o.moving, long:!!o.long, shell:!!o.shell,
+    root:new THREE.Group(), anim:new THREE.Group(), mats:[]};
+  pc.mat = makeMat(o); pc.mats.push(pc.mat);
+  pc.root.add(pc.anim); engine.add(pc.root);
+  pc.add = (geo, styleOrNull, parent) => {
+    let mat = pc.mat;
+    if(styleOrNull){ mat = makeMat({...o, sect:undefined, ...styleOrNull}); pc.mats.push(mat); }
+    const list = Array.isArray(geo) ? geo : [geo];
+    let last;
+    for(const g of list){ last = new THREE.Mesh(g, mat); last.userData.piece = pc; (parent||pc.anim).add(last); }
+    return last;
+  };
+  P.pieces.push(pc); PIECES.push(pc);
+  return pc;
+}
+
+/* Une las mallas que comparten material y grupo: muchas menos llamadas de dibujo */
+function mergeStatic(group){
+  const by = new Map();
+  for(const c of [...group.children]){
+    if(c.isMesh){ if(!by.has(c.material)) by.set(c.material, []); by.get(c.material).push(c); }
+    else if(c.isGroup) mergeStatic(c);
+  }
+  for(const [mat, meshes] of by){
+    if(meshes.length<2) continue;
+    const geos = meshes.map(m => {
+      m.updateMatrix();
+      const g = m.geometry.index ? m.geometry.toNonIndexed() : m.geometry.clone();
+      for(const n of Object.keys(g.attributes)) if(n!=='position' && n!=='normal') g.deleteAttribute(n);
+      g.clearGroups();
+      return g.applyMatrix4(m.matrix);
+    });
+    const one = new THREE.Mesh(mergeGeometries(geos), mat);
+    one.userData.piece = meshes[0].userData.piece;
+    meshes.forEach(m => group.remove(m));
+    group.add(one);
+  }
+}
+
+
+/* ====== Fichas. [nombre, sistema, qué es, qué hace, datos, dato de taller] ====== */
+const INFO = {
+ bloque:['Block (bloque de cilindros)','bloque','Pieza de fundición de hierro que forma el cuerpo del motor.','Aloja los cuatro cilindros, el cigüeñal, el árbol de levas y las galerías de agua y aceite.',[['Diámetro','65 mm'],['Carrera','63,5 mm'],['Cilindrada','843 cm³'],['Bancadas','3']],'El del 600 S deriva del block del Fiat 133. El número de motor va estampado en el block.'],
+ tapasBanc:['Tapas de bancada','bloque','Tres puentes abulonados por debajo del block, con cojinetes antifricción.','Sujetan el cigüeñal y lo dejan girar sobre una película de aceite.',[['Cantidad','3'],['Axial','arandelas en la bancada central']],'Cada tapa va en su lugar y con su orientación original: se marcan antes de sacarlas.'],
+ juntaCul:['Junta de culata','bloque','Lámina que sella la unión entre block y culata.','Mantiene separados la compresión, el agua y el aceite.',[['Recambio','siempre nueva']],'Si se quema aparecen burbujas en el agua, aceite color café con leche o pérdida de compresión.'],
+ carter:['Cárter','bloque','Batea de chapa estampada que cierra el motor por abajo.','Guarda el aceite y ayuda a enfriarlo.',[['Material','chapa de acero']],'Al fondo tiene el tapón de vaciado para el cambio de aceite.'],
+ tapaDist:['Tapa de distribución','bloque','Tapa del extremo trasero del auto, del lado de la polea.','Encierra la cadena de distribución y lleva el retén delantero del cigüeñal.',[['Sello','retén y junta']],'Si gotea aceite detrás de la polea, el sospechoso es el retén.'],
+ tapaTras:['Portarretén del volante','bloque','Tapa anular en el extremo del cigüeñal que va hacia la caja.','Aloja el retén que evita que el aceite llegue al embrague.',[],'Un retén con pérdida termina haciendo patinar el embrague.'],
+
+ ciguenal:['Cigüeñal','movil','Eje acodado de acero con cuatro muñones de biela y tres de bancada.','Convierte el sube y baja de los pistones en giro.',[['Carrera','63,5 mm'],['Muñones 1 y 4','a 180° de 2 y 3'],['Giro visto desde la polea','horario']],'El motor del 133 gira al revés. Según la revista Corsa (1977), en el 600 S se invirtió para conservar la caja del 600. Otras fuentes dicen que mantuvo el giro del 133.'],
+ bielas:['Bielas','movil','Brazos de acero forjado entre el pistón y el cigüeñal.','Transmiten la fuerza de la explosión al muñón del cigüeñal.',[['Cantidad','4']],'Cabeza grande partida (abajo) y pie chico donde pasa el perno del pistón.'],
+ sombreretes:['Sombreretes de biela','movil','Mitad inferior de la cabeza de biela, con sus bulones.','Cierran la biela alrededor del muñón, con cojinetes en el medio.',[['Cantidad','4']],'Nunca se cruzan entre bielas: cada uno se mecaniza junto con la suya.'],
+ pistones:['Pistones y pernos','movil','Vasos de aleación de aluminio unidos a la biela por un perno de acero.','Reciben la presión de los gases y sellan el cilindro junto con los aros.',[['Diámetro','65 mm'],['Compresión','7,4 : 1']],'La compresión de 7,4:1 permitía usar nafta común.'],
+ aros:['Aros de pistón','movil','Anillos elásticos en las ranuras del pistón.','Los dos de arriba sellan la compresión; el de abajo barre el aceite de la pared.',[['Por pistón','3']],'Aros gastados: humo azulado y consumo de aceite.'],
+ volante:['Volante de inercia','movil','Disco pesado con corona dentada, al final del cigüeñal.','Suaviza el giro entre explosiones, apoya el embrague y recibe al burro de arranque.',[],'Sin su inercia el motor no podría regular parejo.'],
+ polea:['Polea del cigüeñal','movil','Polea en la punta del cigüeñal.','Mueve por correa el alternador y, desde él, la bomba de agua con el ventilador. Tiene la marca para poner a punto el encendido.',[['Avance inicial (ref. 600)','10° antes del PMS']],'La puesta a punto se hace enfrentando su marca con la referencia de la tapa.'],
+
+ levas:['Árbol de levas','dist','Eje con ocho levas, una por válvula, montado en el block.','Decide cuándo abre y cierra cada válvula. Gira a la mitad de vueltas que el cigüeñal y mueve distribuidor, bomba de aceite y bomba de nafta.',[['Relación','1 : 2'],['Ubicación','en el block (OHV)']],'En el 600 S se modificaron las levas respecto del 133 para invertir el giro.'],
+ engLevas:['Engranaje de levas','dist','Piñón grande abulonado al árbol de levas.','Recibe la cadena. Tiene el doble de dientes que el del cigüeñal.',[],'Al armar, las marcas de los dos engranajes deben quedar enfrentadas.'],
+ engCig:['Engranaje del cigüeñal','dist','Piñón chico chaveteado en la punta del cigüeñal.','Impulsa la cadena de distribución.',[],'Una chaveta lo fija en la posición exacta.'],
+ cadena:['Cadena de distribución','dist','Cadena doble de rodillos.','Sincroniza el cigüeñal con el árbol de levas.',[['Tipo','dúplex']],'Cuando se estira se oye un cascabeleo en la tapa y se corre la puesta a punto.'],
+ botadores:['Botadores','dist','Cilindros huecos apoyados sobre cada leva.','Convierten el giro de la leva en un movimiento recto hacia la varilla.',[['Cantidad','8']],'Se colocan desde abajo, antes que el árbol de levas.'],
+ varillas:['Varillas empujadoras','dist','Barras largas que suben desde los botadores hasta los balancines.','Llevan el movimiento de la leva hasta arriba de la culata.',[['Cantidad','8']],'Si una se dobla, esa válvula deja de abrir bien.'],
+ balancines:['Balancines','dist','Palancas que basculan sobre un eje.','La varilla empuja un extremo y el otro abre la válvula.',[['Luz de válvulas (ref.)','0,15 mm en frío']],'El "tac-tac" característico suele ser exceso de luz: se regula con tornillo y contratuerca.'],
+ ejeBal:['Eje de balancines y soportes','dist','Eje hueco apoyado en soportes sobre la culata.','Sostiene los balancines y les lleva aceite por dentro.',[['Soportes','4']],'Sale entero junto con los balancines.'],
+ valvAdm:['Válvulas de admisión','dist','Válvulas de cabeza más grande.','Se abren para dejar entrar la mezcla de aire y nafta.',[['Cantidad','4'],['Apertura (ref. 600 D)','4° antes del PMS'],['Cierre','34° después del PMI']],'Se abren un poco antes y cierran un poco después para llenar mejor el cilindro.'],
+ valvEsc:['Válvulas de escape','dist','Válvulas algo más chicas, hechas para soportar mucho calor.','Se abren para expulsar los gases quemados.',[['Cantidad','4'],['Apertura (ref. 600 D)','29° antes del PMI'],['Cierre','1° después del PMS']],'Una válvula "quemada" pierde compresión y el motor anda en tres cilindros.'],
+ resortes:['Resortes de válvula','dist','Un resorte helicoidal por válvula, con platillo y trabas.','Cierran la válvula y mantienen todo el tren apoyado sobre la leva.',[['Cantidad','8']],'Resortes vencidos hacen "flotar" las válvulas a altas vueltas.'],
+
+ culata:['Culata (tapa de cilindros)','culata','Fundición de aleación de aluminio con las cámaras de combustión.','Cierra los cilindros y lleva válvulas, bujías y conductos. La admisión está integrada en la propia culata.',[['Admisión','2 conductos compartidos'],['Escape','3 salidas']],'El aluminio se deforma si recalienta. Se ajusta en orden, desde el centro hacia afuera y en frío.'],
+ tapaBal:['Tapa de balancines','culata','Tapa de chapa sobre la culata.','Contiene el aceite que lubrica balancines y válvulas.',[],'Se saca primero para regular las válvulas.'],
+ tapon:['Tapón de aceite','culata','Tapón sobre la tapa de balancines.','Por acá se agrega aceite al motor.',[],'Verificá siempre el nivel con la varilla, no por el tapón.'],
+
+ filtroAire:['Filtro de aire','alim','Caja con elemento filtrante sobre el carburador.','Retiene el polvo y silencia la aspiración.',[],'Un filtro tapado enriquece la mezcla y sube el consumo.'],
+ carburador:['Carburador','alim','Carburador vertical de una boca.','Dosifica la nafta en el aire que aspira el motor. La mariposa regula cuánta mezcla entra.',[['Tipo','Galileo 28 o Bressel 28 (licencia Weber)'],['Boca','28 mm']],'Tiene cebador para el arranque en frío y bomba de aceleración.'],
+ bombaNafta:['Bomba de nafta','alim','Bomba mecánica de diafragma.','Una excéntrica del árbol de levas la acciona y manda nafta desde el tanque, que va adelante, hasta el carburador.',[['Tipo','diafragma']],'Se puede cebar a mano con su palanquita.'],
+ escape:['Múltiple de escape','alim','Colector de fundición a un costado de la culata.','Junta los gases de las tres salidas y los lleva al silenciador.',[],'Una junta soplada suena como un golpeteo metálico en frío.'],
+
+ distribuidor:['Distribuidor','enc','Tiene el ruptor (platinos), el condensador, el rotor y la tapa.','Manda la alta tensión a cada bujía en orden y adelanta la chispa según las vueltas.',[['Orden','1-3-4-2'],['Avance inicial (ref. 600)','10°'],['Luz de platinos (ref. 600)','≈ 0,5 mm']],'Gira a la mitad de vueltas que el cigüeñal, movido por el árbol de levas.'],
+ bobina:['Bobina','enc','Transformador eléctrico.','Eleva los 12 V de la batería a miles de voltios para la chispa.',[['Entrada','12 V']],'Si falla en caliente, el motor se para y vuelve a arrancar al enfriarse.'],
+ bujias:['Bujías','enc','Electrodos aislados en cerámica, roscados en la culata.','Saltan la chispa que enciende la mezcla comprimida.',[['Luz (ref. 600)','0,5 – 0,6 mm'],['Cantidad','4']],'El color del electrodo delata la mezcla: marrón claro es lo ideal.'],
+ cables:['Cables de bujía','enc','Cables de alta tensión.','Llevan la corriente de la bobina al distribuidor y de ahí a cada bujía.',[['Recorrido','bobina → tapa → bujías']],'Cruzar dos cables hace que el motor tosa y explote en el escape.'],
+
+ bombaAceite:['Bomba de aceite y chupador','lub','Bomba de engranajes sumergida en el cárter, con colador.','Aspira aceite del cárter y lo manda a presión a cojinetes y balancines.',[['Presión (ref. 600)','2,5 – 3 kg/cm²'],['Mando','árbol de levas']],'La luz roja de aceite encendida en marcha significa parar ya.'],
+ filtroAceite:['Filtro de aceite','lub','Cartucho sellado, a rosca, en el costado del block.','Retiene partículas antes de que lleguen a los cojinetes.',[['Tipo','unidad sellada']],'Los 600 anteriores usaban otros sistemas, como el filtro centrífugo en la polea.'],
+ varillaNivel:['Varilla de nivel','lub','Varilla medidora que entra hasta el cárter.','Muestra cuánto aceite hay.',[['Lectura','entre mínimo y máximo']],'Se mide con el auto en plano y el motor apagado hace unos minutos.'],
+
+ radiador:['Radiador','ref','Panel de tubos y aletas al costado del motor.','Le saca el calor al agua usando el aire que mueve el ventilador.',[['Ubicación','lateral, en el vano trasero']],'El 600 S trajo un radiador más grande que el 600 anterior.'],
+ ventilador:['Ventilador','ref','Paletas montadas en el eje de la bomba de agua.','Fuerza aire a través del radiador, incluso con el auto detenido.',[['Mando','correa']],'En verano era común ver Fititos con la tapa del motor entreabierta para ayudar a refrigerar.'],
+ bombaAgua:['Bomba de agua','ref','Bomba centrífuga aparte del block, con su polea.','Hace circular el líquido refrigerante por block, culata y radiador.',[['Tipo','centrífuga'],['600 S','mayor caudal']],'Si gotea por el eje, el sello está por terminar.'],
+ mangueras:['Mangueras','ref','Caños de goma reforzada.','Conectan el radiador con la bomba y la culata.',[],'Revisalas apretando: si están duras o esponjosas, cambialas.'],
+ termostato:['Termostato','ref','Válvula que reacciona a la temperatura.','Con el motor frío frena el paso al radiador para que caliente rápido.',[],'Trabado cerrado, el motor hierve. Trabado abierto, tarda en calentar.'],
+ vaso:['Depósito de expansión','ref','Recipiente traslúcido conectado al circuito.','Recibe el líquido que se dilata con el calor y lo devuelve al enfriar.',[['Circuito','sellado']],'Nunca abras el tapón del radiador en caliente.'],
+
+ alternador:['Alternador','elec','Generador de corriente alterna con rectificador.','Carga la batería y alimenta las luces con el motor en marcha.',[['Novedad del 600 S','reemplazó a la dínamo']],'Carga incluso en ralentí, algo que la dínamo no lograba.'],
+ correas:['Correas trapezoidales','elec','Dos correas de goma en V.','Una va del cigüeñal al alternador; la otra, del alternador a la bomba de agua.',[['Cantidad','2']],'Si se corta, suben la temperatura y la luz de carga: detené el motor.'],
+ arranque:['Motor de arranque (burro)','elec','Motor eléctrico de 12 V con solenoide y piñón.','Engrana con la corona del volante y hace girar el motor hasta que arranca.',[['Tensión','12 V']],'Un "clac" sin giro suele ser batería baja o solenoide.'],
+ disco:['Disco de embrague','elec','Disco con material de fricción y estriado central.','Une o separa el motor de la caja cuando pisás el pedal.',[['Caja','4 marchas']],'Si patina, el motor sube de vueltas y el auto no acelera.'],
+ plato:['Plato de presión','elec','Conjunto con resortes abulonado al volante.','Aprieta el disco contra el volante.',[],'Se cambia junto con el disco y el rulemán de empuje.']
+};
+function mk(id, style){
+  const [name, sys, what, does, data, tip] = INFO[id];
+  const P = part(id, {name, sys, what, does, data, tip});
+  P.style = style;
+  return P;
+}
+
+/* ====== Orden de desarme ====== */
+const STEPS = [
+ ['Sacar las correas', ['correas']],
+ ['Retirar el filtro de aire', ['filtroAire']],
+ ['Desmontar el carburador', ['carburador']],
+ ['Desconectar cables y sacar bujías', ['cables','bujias']],
+ ['Retirar distribuidor y bobina', ['distribuidor','bobina']],
+ ['Vaciar el agua y sacar el circuito de refrigeración', ['mangueras','radiador','vaso','ventilador','bombaAgua']],
+ ['Sacar el alternador y el termostato', ['alternador','termostato']],
+ ['Desmontar el múltiple de escape', ['escape']],
+ ['Levantar la tapa de balancines', ['tapaBal','tapon']],
+ ['Sacar el eje con los balancines', ['ejeBal','balancines']],
+ ['Extraer las varillas empujadoras', ['varillas']],
+ ['Levantar la culata', ['culata','resortes','valvAdm','valvEsc']],
+ ['Retirar la junta de culata', ['juntaCul']],
+ ['Desarmar las válvulas de la culata', ['resortes','valvAdm','valvEsc']],
+ ['Sacar bomba de nafta, filtro y varilla', ['bombaNafta','filtroAceite','varillaNivel','botadores']],
+ ['Quitar el cárter y la bomba de aceite', ['carter','bombaAceite']],
+ ['Sacar la polea y la tapa de distribución', ['polea','tapaDist']],
+ ['Retirar la cadena y sus engranajes', ['cadena','engCig','engLevas']],
+ ['Quitar arranque, embrague y volante', ['arranque','plato','disco','volante','tapaTras']],
+ ['Soltar los sombreretes de biela', ['sombreretes']],
+ ['Extraer pistones y bielas', ['pistones','aros','bielas']],
+ ['Sacar las bancadas y el cigüeñal', ['tapasBanc','ciguenal']],
+ ['Extraer el árbol de levas', ['levas']]
+];
+/* Las válvulas salen primero con la culata y después se separan de ella */
+const HEAD_LIFT = [0,20,0];
+
+
+/* ====== Modelado ====== */
+const IRON = {color:0x6d747a, metal:.55, rough:.62, sect:0x9aa6b0};
+const ALU = {color:0xb9bec3, metal:.7, rough:.45, sect:0x7f9ec4};
+const STEEL = {color:0xa9b0b6, metal:.9, rough:.28, sect:0xd9534a};
+const DARK = {color:0x2b3035, metal:.5, rough:.5, sect:0x66727e};
+const BLACK = {color:0x191b1e, metal:.1, rough:.75, sect:0x555c63};
+const PAINT = (c, sect) => ({color:c, metal:.35, rough:.45, sect:sect??c});
+
+const R = {};  // referencias para animar
+
+/* ---------- Block ---------- */
+{
+  const P = mk('bloque', IRON), b = piece(P, {shell:true});
+  const deck = rect(-15.6,-6.4,16.5,8.2);
+  CYL_X.forEach(x => deck.holes.push(circlePath(x,0,BORE_R)));
+  VALVES.forEach(v => deck.holes.push(circlePath(v.x, PUSH.z0+.1, .55)));
+  b.add(exY(deck, DECK-.8, DECK));
+  CYL_X.forEach(x => b.add(tubeRing(BORE_R, 3.5, 5.9, DECK-.8, 48).translate(x,0,0), {color:0x969da3, sect:0xb4bec6}));
+  const flo = rect(-15,-5.8,15.8,4.2); CYL_X.forEach(x => flo.holes.push(circlePath(x,0,3.4)));
+  b.add(exY(flo, 8, 8.8));
+  b.add(box(32.1,8.5,.8, .45,12.25,-6));                   // camisa de agua, lado bujías
+  b.add(box(32.1,8.5,.8, .45,12.25,7.8));                  // lado de las varillas
+  for(const x of [-15.1,16]) b.add(box(1,8.5,14.6, x,12.25,.9));
+  for(const x of [-15.1,16]) b.add(box(1,.8,18.6, x,8,.5));
+  b.add(box(32.1,13,.8, .45,1.5,-8.2));                    // faldones del cárter de cigüeñal
+  b.add(box(32.1,13,.8, .45,1.5,9.2));
+  b.add(box(32.1,.8,2.6, .45,8,-7.1)); b.add(box(32.1,.8,1.8, .45,8,8.5));
+  const bh = () => { const s = new THREE.Shape(); s.moveTo(-8,0); s.lineTo(-2.54,0); s.absarc(0,0,2.54,PI,0,true); s.lineTo(9,0); s.lineTo(9,8); s.lineTo(7.7,8); s.lineTo(7.7,6.4); s.lineTo(4,5); s.lineTo(-8,5); s.closePath(); return s; };
+  b.add(tubeRing(2.85,3.3,4.6,8.4,32).translate(-7.2,0,10.4));
+  b.add(tubeRing(.6,1.3,-5,4.6,20).translate(-7.2,0,10.4));
+  MAIN_X.forEach((x,i) => { const w = i===1 ? 1.4 : 1.15; b.add(exX(bh(), x-w, x+w)); });
+}
+{
+  const P = mk('juntaCul', PAINT(0x3f5a4a, 0x2f8f5f)), g = piece(P, {e:[0,8,0]});
+  const s = rect(-15.6,-6.4,16.4,8.4); CYL_X.forEach(x => s.holes.push(circlePath(x,0,3.35)));
+  VALVES.forEach(v => s.holes.push(circlePath(v.x,PUSH.z0+.15,.55)));
+  g.add(exY(s, DECK, HEAD0));
+}
+{
+  const P = mk('tapasBanc', {...IRON, color:0x50565c});
+  MAIN_X.forEach((x,i) => {
+    const g = piece(P, {e:[0,-22,0], tag:'Bancada '+(i+1)}), w = i===1 ? 1.35 : 1.1;
+    const s = new THREE.Shape(); s.moveTo(-4.2,0); s.lineTo(-2.54,0); s.absarc(0,0,2.54,PI,TAU,false); s.lineTo(4.2,0); s.lineTo(3.7,-3.8); s.lineTo(-3.7,-3.8); s.closePath();
+    g.add(exX(s, x-w, x+w));
+    for(const z of [-3.2,3.2]) g.add(cyl(.55,.9,'y', x,-4.1,z, .55, 6), STEEL);
+  });
+}
+{
+  /* Cárter: perfil del corte longitudinal. Hondo del lado del volante, sube hacia la polea */
+  const P = mk('carter', PAINT(0x23282d, 0x8b97a2)), g = piece(P, {e:[0,-34,0], shell:true});
+  const out = [[-15.6,-5],[-15,-13.2],[-12.5,-14.8],[7,-14.8],[15.5,-10],[19.5,-9],[20,-5]];
+  const inn = [[19.4,-5],[19,-8.5],[15.3,-9.5],[6.85,-14.3],[-12.3,-14.3],[-14.5,-12.9],[-15.1,-5]];
+  g.add(exZ(poly([...out, ...inn]), -8.6, 12.8));
+  for(const [z0,z1] of [[-8.6,-8.2],[12.4,12.8]]) g.add(exZ(poly(out), z0, z1));
+  g.add(cyl(.8,.8,'y', -3,-15.2,1, .8, 6), STEEL);
+}
+{
+  const P = mk('tapaDist', {...ALU}), g = piece(P, {e:[19,0,0], shell:true});
+  const hull = (k) => { const L = beltLoop({y:0,z:0,r:3.7-k},{y:CAM.y,z:CAM.z,r:5.7-k}); const pts=[]; for(let i=0;i<90;i++){ const [y,z]=L.at(i/90*L.length); pts.push([z,y]); } return poly(pts); };
+  const wall = hull(0); wall.holes.push(hull(.45));
+  g.add(exX(wall, 16.5, 19.4));
+  const face = hull(0); face.holes.push(circlePath(0,0,1.85));
+  g.add(exX(face, 19.4, 19.9));
+  g.add(ringX(1.75, 2.5, 19.8, 20.2), BLACK);
+  g.add(box(.3,.7,.3, 20.35,7,0), STEEL);                  // referencia de encendido
+}
+{
+  const P = mk('tapaTras', {...ALU}), g = piece(P, {e:[-9,0,0]});
+  g.add(ringX(2.9, 5.3, -16.6, -15.6));
+  g.add(ringX(2.65, 3.0, -16.75, -16.2), BLACK);
+  for(let i=0;i<6;i++){ const a=i/6*TAU; g.add(cyl(.35,.4,'x', -16.75, 4.4*Math.cos(a), 4.4*Math.sin(a), .35, 6), STEEL); }
+}
+
+/* ---------- Cigüeñal: bancadas Ø 50,8; muñones de biela Ø 40 ---------- */
+{
+  const P = mk('ciguenal', {color:0x8d949b, metal:.9, rough:.3, sect:0xd9534a});
+  const g = piece(P, {e:[0,-14,0], moving:true, long:true});
+  R.crank = g.anim;
+  MAIN_X.forEach((x,i) => g.add(cyl(2.54, i===1?2.8:2.5, 'x', x,0,0)));
+  const web = () => {   /* brazo con contrapeso; el muñón queda en +Y */
+    const s = new THREE.Shape();
+    s.moveTo(-2.4,THROW); s.absarc(0,THROW,2.4,PI,0,true);
+    s.lineTo(2.9,.6); s.lineTo(4.9,-2.1);
+    s.absarc(0,0,5.35,Math.atan2(-2.1,4.9),Math.atan2(-2.1,-4.9),true);
+    s.lineTo(-2.9,.6); s.closePath(); return s;
+  };
+  CYL_X.forEach((x,i) => {
+    const a = (i===0||i===3) ? 0 : PI;
+    g.add(cyl(2.0,2.4,'x', x, THROW, 0).rotateX(a));
+  });
+  const w = (x0,x1,a) => g.add(exX(web(), x0, x1).rotateX(a));
+  w(12.0,13.35,0); w(8.3,9.6,0); w(4.8,6.1,PI); w(1.4,2.4,PI);
+  w(-2.4,-1.4,PI); w(-6.1,-4.8,PI); w(-9.6,-8.3,0); w(-13.15,-12.0,0);
+  /* brazos inclinados entre los muñones 1-2 y 3-4 (no hay bancada intermedia) */
+  const arm = (x0,y0,x1,y1) => { const l = Math.hypot(x1-x0,y1-y0); g.add(cyl(1.9,l,'y').rotateZ(-Math.atan2(x1-x0,y1-y0)).translate((x0+x1)/2,(y0+y1)/2,0)); };
+  arm(5.7,-1.9, 8.7,1.9); arm(-5.7,-1.9, -8.7,1.9);
+  const shaft = (x0,x1,r) => g.add(cyl(r,x1-x0,'x',(x0+x1)/2,0,0));
+  shaft(15.8,17.0,2.0); shaft(17.0,23.2,1.45);
+  shaft(-16.7,-15.6,2.8);
+  g.add(cyl(4.2,.8,'x', -17.05,0,0));                      // brida del volante
+  g.add(cyl(1.1,.7,'x', 23.5,0,0, 1.1, 6), DARK);
+}
+
+/* ---------- Bielas (110 mm entre centros), pistones, aros ---------- */
+{
+  const Pr = mk('bielas', {color:0x767d84, metal:.85, rough:.4, sect:0xc94f45});
+  const Pc = mk('sombreretes', {color:0x5c636a, metal:.85, rough:.4, sect:0xc94f45});
+  const Pp = mk('pistones', {color:0xc9cdd1, metal:.75, rough:.36, sect:0xe59a2f});
+  const Pa = mk('aros', {color:0x35393d, metal:.8, rough:.35, sect:0x2a2d30});
+  R.rods = []; R.pistons = [];
+  CYL_X.forEach((x,i) => {
+    const sx = x*.18, tag = 'Cilindro '+(i+1);
+    const rod = piece(Pr, {e:[sx,1,-20], moving:true, tag});
+    const cap = piece(Pc, {e:[sx,-10,-20], moving:true, tag});
+    const top = new THREE.Shape(); top.moveTo(-2.7,0); top.lineTo(-2.0,0); top.absarc(0,0,2.0,PI,0,true); top.lineTo(2.7,0); top.absarc(0,0,2.7,0,PI,false); top.closePath();
+    rod.add(exX(top, -1.15, 1.15));
+    const shank = poly([[-1.3,2.3],[1.3,2.3],[.85,ROD-1.2],[-.85,ROD-1.2]]);
+    rod.add(exX(shank, -.55, .55));
+    const eye = new THREE.Shape(); eye.absarc(0,ROD,1.5,0,TAU,false); eye.holes.push(circlePath(0,ROD,1.0));
+    rod.add(exX(eye, -1.05, 1.05));
+    const bot = new THREE.Shape(); bot.moveTo(-2.7,0); bot.absarc(0,0,2.7,PI,TAU,false); bot.lineTo(2.0,0); bot.absarc(0,0,2.0,0,PI,true); bot.closePath();
+    cap.add(exX(bot, -1.15, 1.15));
+    for(const z of [-2.35,2.35]) cap.add(cyl(.36,2.4,'y', 0,-.9,z, .36, 6), STEEL);
+    const pis = piece(Pp, {e:[sx,7,-20], moving:true, tag});
+    pis.add(lathe([[0,1.9],[2.65,1.9],[2.75,-2.2],[3.22,-2.2],[3.22,1.45],[2.95,1.45],[2.95,1.75],[3.22,1.75],[3.22,1.95],[2.95,1.95],[2.95,2.2],[3.22,2.2],[3.22,2.45],[2.95,2.45],[2.95,2.7],[3.22,2.7],[3.22,COMP_H],[0,COMP_H]]));
+    pis.add(cyl(1.0,5.6,'x', 0,0,0), {...STEEL, color:0x8b9299});
+    const rings = piece(Pa, {e:[sx,12,-20], moving:true, tag});
+    [1.6,2.07,2.57].forEach(y => rings.add(tubeRing(2.98, BORE_R-.01, y-.11, y+.11, 48)));
+    R.rods.push([rod,cap]); R.pistons.push([pis,rings]);
+    for(const q of [rod,cap,pis,rings]) q.anim.position.x = x;
+  });
+}
+
+/* ---------- Volante (Ø 245), embrague, polea ---------- */
+{
+  const P = mk('volante', {color:0x585f66, metal:.85, rough:.38, sect:0xc94f45});
+  const g = piece(P, {e:[-17,0,0], moving:true});
+  g.add(lathe([[1.4,-1],[11.5,-1],[11.5,1],[9,1],[8.4,.1],[4.2,.1],[4.2,1],[1.4,1],[1.4,-1]], 72).rotateZ(-PI/2).translate(-18.45,0,0));
+  const ring = gearShape(12.25, 11.75, 96); ring.holes.push(circlePath(0,0,11.45));
+  g.add(exX(ring, -19.1, -17.7), {color:0x8b9299});
+  R.spin = [g.anim];
+  const Pd = mk('disco', PAINT(0x7a5a3a, 0xa8743f)), d = piece(Pd, {e:[-23,0,0], moving:true});
+  d.add(ringX(5.2, 8.0, -20.1, -19.55));
+  d.add(ringX(1.2, 5.25, -20.0, -19.7), STEEL);
+  d.add(ringX(1.2, 2.2, -21, -19.55), STEEL);
+  for(let i=0;i<6;i++){ const a=i/6*TAU; d.add(cyl(.6,.7,'x', -19.95, 3.6*Math.cos(a), 3.6*Math.sin(a)), DARK); }
+  const Pp = mk('plato', PAINT(0x30363c, 0x77838f)), p = piece(Pp, {e:[-30,0,0], moving:true});
+  p.add(ringX(5.3, 8.2, -20.85, -20.15), STEEL);
+  p.add(lathe([[9.9,0],[9.9,.6],[9.4,.6],[8.7,2.4],[3.6,2.4],[3.6,1.9],[8.3,1.9],[8.8,0],[9.9,0]].reverse(), 56).rotateZ(PI/2).translate(-19.55,0,0));
+  for(let i=0;i<9;i++){ const a=i/9*TAU; p.add(box(.3,3.8,.8, 0,3.4,0).rotateX(a).translate(-22.1,0,0), STEEL); }
+  R.spin.push(d.anim, p.anim);
+  const Po = mk('polea', PAINT(0x34393f, 0x8b97a2)), o = piece(Po, {e:[27,0,0], moving:true});
+  o.add(lathe([[1.45,0],[3,0],[3,.5],[6.5,.5],[6.5,1],[5.3,1.45],[6.5,1.9],[6.5,2.4],[3,2.7],[1.45,2.7],[1.45,0]], 64).rotateZ(-PI/2).translate(20.45,0,0));
+  o.add(box(.35,.7,.35, 20.9,6.4,0), {color:0xffffff, metal:0});
+  for(let i=0;i<3;i++){ const a=i/3*TAU+.5; o.add(cyl(.9,.12,'x', 23.15, 2.3*Math.cos(a), 2.3*Math.sin(a)), BLACK); }
+  R.spin.push(o.anim);
+}
+
+/* ---------- Distribución ---------- */
+{
+  const P = mk('levas', {color:0x969ca2, metal:.9, rough:.28, sect:0x2fa58a});
+  const g = piece(P, {e:[0,0,25], moving:true, long:true});
+  g.anim.position.set(0, CAM.y, CAM.z); R.cam = g.anim;
+  g.add(cyl(.9,32,'x', .5,0,0));
+  MAIN_X.forEach((x,i) => g.add(cyl(i===2?1.55:1.9, 1.8,'x', x,0,0)));
+  VALVES.forEach(v => {
+    const pts = [];
+    for(let i=0;i<90;i++){
+      const b = i/90*TAU;
+      const r = CAM.base + liftAt(v.type, mod(2*b/DEG - FIRE[v.cyl], 720));
+      pts.push([r*Math.sin(b), r*Math.cos(b)]);
+    }
+    g.add(exX(poly(pts), v.x-.55, v.x+.55), {color:0xc3c9ce});
+  });
+  g.add(exX(gearShape(2.15,1.75,18), -7.85, -6.55), DARK);              // engranaje helicoidal
+  g.add(cyl(1.7,.9,'x', 7.2, .3, 0), DARK);                            // excéntrica de la bomba de nafta
+
+  const Pl = mk('engLevas', {color:0x6f767d, metal:.9, rough:.35, sect:0x2fa58a});
+  const gl = piece(Pl, {e:[11,3,4], moving:true}); gl.anim.position.set(0,CAM.y,CAM.z);
+  const s = gearShape(5.0, 4.6, 36); for(let i=0;i<5;i++){ const a=i/5*TAU; s.holes.push(circlePath(2.8*Math.sin(a), 2.8*Math.cos(a), 1.0)); }
+  gl.add(exX(s, 17.35, 18.25));
+  gl.add(cyl(1.1,.8,'x', 18.4,0,0), DARK);
+  gl.add(cyl(.22,.15,'x', 18.3,-4,0), {color:0xffffff, metal:0});
+  R.camGear = gl.anim;
+  const Pc = mk('engCig', {color:0x6f767d, metal:.9, rough:.35, sect:0x2fa58a});
+  const gc = piece(Pc, {e:[11,0,-3], moving:true});
+  const s2 = gearShape(2.55, 2.15, 18); s2.holes.push(circlePath(0,0,1.46));
+  gc.add(exX(s2, 17.35, 18.25));
+  gc.add(cyl(.22,.15,'x', 18.3,1.95,0), {color:0xffffff, metal:0});
+  R.spin.push(gc.anim);
+
+  const Ph = mk('cadena', {color:0x3c4248, metal:.85, rough:.35, sect:0x2fa58a});
+  const h = piece(Ph, {e:[13,0,0], moving:true});
+  const loop = beltLoop({y:0,z:0,r:2.4},{y:CAM.y,z:CAM.z,r:4.85});
+  const n = Math.round(loop.length/.8);
+  const links = [];
+  const linkGeo = box(.22,.32,.84), roll = cyl(.25,.9,'x');
+  for(let i=0;i<n;i++){
+    const l = new THREE.Group(); h.anim.add(l); links.push(l);
+    for(const dx of [-.38,0,.38]){ const m = new THREE.Mesh(linkGeo, h.mat); m.position.x = dx; m.userData.piece = h; l.add(m); }
+    const r = new THREE.Mesh(roll, h.mat); r.userData.piece = h; l.add(r);
+  }
+  R.chain = {loop, links, n};
+}
+{
+  const Pb = mk('botadores', {color:0x8b9299, metal:.9, rough:.3, sect:0x2fa58a});
+  const Pv = mk('varillas', {color:0xbcc2c7, metal:.9, rough:.25, sect:0x2fa58a});
+  const Pk = mk('balancines', {color:0x747b82, metal:.85, rough:.35, sect:0x2fa58a});
+  const Pa = mk('valvAdm', {color:0xd3d7db, metal:.9, rough:.22, sect:0x3b82f6});
+  const Pe = mk('valvEsc', {color:0xa08f80, metal:.85, rough:.3, sect:0xb4552d});
+  const Ps = mk('resortes', {color:0x2d6a5a, metal:.6, rough:.35, sect:0x2fa58a});
+  const SEAT = (HEAD1 - VALVE.y)/VALVE.c, SPRING = VALVE.tip - .55 - SEAT;
+  R.springLen = SPRING;
+  const helix = []; for(let i=0;i<=120;i++){ const t=i/120, a=t*5.5*TAU; helix.push([1.12*Math.cos(a), .18+t*(SPRING-.36), 1.12*Math.sin(a)]); }
+  const springGeo = pipe(helix, .18, 160);
+  R.train = VALVES.map((v,i) => {
+    const sx = v.x*.14, tag = (v.type==='I'?'Admisión':'Escape')+' del cilindro '+(v.cyl+1);
+    const tap = piece(Pb, {e:[sx,10,18], moving:true, tag});
+    tap.add(lathe([[0,0],[1.0,0],[1.0,.45],[.7,.45],[.7,3.8],[.42,3.8],[.42,1.6],[0,1.6]], 28));
+    tap.anim.position.set(v.x, CAM.y+CAM.base, CAM.z);
+    const rodp = piece(Pv, {e:[sx,27,19], moving:true, tag});
+    const y0 = CAM.y+CAM.base+1.6;
+    rodp.add(pipe([[v.x, y0, PUSH.z0],[v.x, PUSH.y1, PUSH.z1]], .32, 1));
+    rodp.add(new THREE.SphereGeometry(.42,14,10).translate(v.x,PUSH.y1,PUSH.z1));
+    const rk = piece(Pk, {e:[sx,30,0], moving:true, tag});
+    rk.anim.position.set(v.x, ROCK.y, ROCK.z);
+    const prof = poly([[-3.0,.8],[-2.3,.78],[-1.0,-.9],[.8,-1.0],[2.15,-.55],[2.15,.15],[.9,.95],[-.4,1.35],[-3.0,1.45]]);
+    prof.holes.push(circlePath(0,0,.92));
+    rk.add(exX(prof, -.42, .42));
+    rk.add(cyl(.24,1.5,'y', 0,.15,ROCK.push, .24, 6), STEEL);
+    const val = piece(v.type==='I'?Pa:Pe, {e:[sx,8,0], moving:true, tag});
+    const rh = v.type==='I' ? 1.35 : 1.25;            // Ø 27 y 25 mm
+    val.add(lathe([[0,0],[rh,0],[rh,.25],[.35,1.1],[.35,VALVE.tip],[0,VALVE.tip]], 32));
+    val.add(tubeRing(.35, 1.2, VALVE.tip-.55, VALVE.tip-.2, 24), DARK);
+    val.anim.position.set(v.x, VALVE.y, VALVE.z); val.anim.rotation.x = VALVE.ang;
+    const sp = piece(Ps, {e:[sx,26,0], moving:true, tag});
+    sp.add(springGeo.map(g=>g.clone()));
+    const p0 = vAt(SEAT);
+    sp.anim.position.set(v.x, p0.y, p0.z); sp.anim.rotation.x = VALVE.ang;
+    return {v, tap, rodp, rk, val, sp};
+  });
+  const Pj = mk('ejeBal', {color:0x9aa1a7, metal:.9, rough:.3, sect:0x2fa58a});
+  const j = piece(Pj, {e:[0,30,0], moving:true, long:true});
+  j.add(ringX(.45,.9,-15,15).translate(0,ROCK.y,ROCK.z));
+  for(const x of [-14.4,-7.2,7.2,14.4]){
+    const s = poly([[ROCK.z-1.5,HEAD1],[ROCK.z+1.5,HEAD1],[ROCK.z+.9,ROCK.y],[ROCK.z-.9,ROCK.y]]);
+    j.add(exX(s, x-.45, x+.45), {...ALU});
+    j.add(cyl(.42,.6,'y', x,ROCK.y+1.4,ROCK.z, .42, 6), DARK);
+    j.add(tubeRing(.9,1.3,-.45,.45,20).rotateZ(-PI/2).translate(x,ROCK.y,ROCK.z), {...ALU});
+  }
+}
+
+/* ---------- Culata (70 mm de alto) y tapa ---------- */
+const PLUG = {y:18.6, z:-2.7, dy:.5, dz:-.866};
+{
+  const P = mk('culata', ALU), g = piece(P, {e:HEAD_LIFT, shell:true});
+  const s = rrect(-16.2,-6.4,16.4,8.4,1.2);
+  VALVES.forEach(v => s.holes.push(circlePath(v.x, PUSH.z1-.1, .55)));
+  g.add(exY(s, HEAD0, HEAD1));
+  const cav = {...ALU, sect:0x7f9ec4, color:0x6f777e, rough:.7};
+  CYL_X.forEach(x => {
+    const ch = lathe([[0,HEAD0+.02],[3.15,HEAD0+.02],[2.95,18.6],[0,18.6]],48), p = ch.attributes.position;
+    for(let k=0;k<p.count;k++) if(p.getY(k) > 18.5) p.setY(k, Math.max(HEAD0+.12, 18.57 - (p.getZ(k)+.23)*Math.tan(VALVE.ang)));
+    ch.computeVertexNormals();
+    g.add(invert(ch).translate(x,0,0), cav);
+  });
+  const port = (pts, r) => g.add(pipe(pts, r, 40).map(invert), cav);
+  VALVES.forEach(v => {
+    const c = CYL_X[v.cyl];
+    if(v.type==='I'){ const m = c>0?7.2:-7.2; port([[v.x,19,-.3],[v.x,20.8,-1.2],[m,21.6,-2.6],[m*.45,22.6,-3.5],[0,HEAD1,-3.7]], .9); }
+    else { const out = v.cyl===0?14.4 : v.cyl===3?-14.4 : 0; port([[v.x,19,-.3],[v.x,20.3,1.2],[(v.x+out)/2,20.5,4],[out,20.3,6.6],[out,20.2,8.4]], .85); }
+  });
+  g.add(invert(cyl(.6,30,'x', 0,22.8,-1.9)), cav);
+  const Pt = mk('tapaBal', PAINT(0x9c2b20, 0xd9534a)), t = piece(Pt, {e:[0,38,0], shell:true});
+  const wall = rrect(-15.8,-.9,15.8,8.2,2.2); wall.holes.push(rrect(-15.4,-.5,15.4,7.8,1.9));
+  t.add(exY(wall, HEAD1, 29.4));
+  t.add(exY(rrect(-15.8,-.9,15.8,8.2,2.2), 29.4, 29.9));
+  t.add(exY(rrect(-13.5,.8,13.5,6.6,1.8), 29.9, 30.3));
+  for(const x of [-7.2,7.2]) t.add(cyl(.8,.6,'y', x,30.6,ROCK.z, .8, 6), STEEL);
+  const Po = mk('tapon', BLACK), o = piece(Po, {e:[0,45,0]});
+  o.add(cyl(1.4,1.2,'y', 12,30.8,2.6));
+  o.add(cyl(1.9,1.1,'y', 12,31.8,2.6, 1.7, 14));
+}
+
+/* ---------- Alimentación y escape ---------- */
+{
+  const Pc = mk('carburador', {color:0xa7a48f, metal:.7, rough:.5, sect:0xb98a45});
+  const c = piece(Pc, {e:[0,30,-22]});
+  c.add(tubeRing(1.4,1.95,HEAD1,30.2,28).translate(0,0,-3.7));       // cuello de admisión
+  c.add(box(5,.6,5, 0,30.5,-3.7));
+  c.add(tubeRing(1.4,1.9,30.8,33,28).translate(0,0,-3.7));
+  c.add(box(2.6,3.6,3.8, 3,34.4,-3.7));                              // cuba del flotante
+  c.add(box(2.2,3.4,3.8, -2.6,34.4,-3.7));
+  c.add(tubeRing(1.45,1.95,33,37.4,28).translate(0,0,-3.7));
+  c.add(cyl(.2,5,'z', 0,31.7,-3.7), STEEL);
+  c.add(cyl(1.3,.14,'y', 0,31.7,-3.7), {color:0xc8a24a});             // mariposa
+  c.add(cyl(.9,.5,'z', 0,32.5,-.9), STEEL);
+  const Pf = mk('filtroAire', PAINT(0x1f2428, 0x8b97a2)), f = piece(Pf, {e:[0,34,-14], shell:true});
+  f.add(lathe([[1.95,37.3],[9.5,37.3],[11.2,38.2],[12.25,38.6],[12.25,42.2],[11,42.8],[0,42.8],[0,42.4],[10.9,42.4],[11.85,42],[11.85,38.9],[11,38.55],[9.4,37.7],[1.95,37.7],[1.95,37.3]], 64).translate(0,0,-2.5));
+  f.add(tubeRing(6.6,8.6,37.7,42.4,48).translate(0,0,-2.5), {color:0xd9c9a0, metal:0, rough:.9, sect:0xe0b95c});
+  f.add(pipe([[11.4,40,-2.5],[15,38.5,-2.5],[19,35,-2.5],[24,32.5,-2.5]], 2.0, 30));
+  f.add(cyl(.6,.9,'y', 0,43.2,-2.5, .6, 6), STEEL);
+  f.add(pipe([[12,32.3,2.6],[12.5,35,1],[13.5,38,-1.5]], .7, 24), BLACK);
+  const Pn = mk('bombaNafta', {color:0x97927c, metal:.65, rough:.5, sect:0xb98a45});
+  const n = piece(Pn, {e:[4,0,24]});
+  n.add(box(3,3,3.6, 7.2,6.8,11.4));
+  n.add(cyl(.3,2.4,'z', 7.2,6.5,8.8), STEEL);
+  n.add(cyl(2.6,1.1,'y', 7.2,8.6,14.4));
+  n.add(cyl(2.1,1.6,'y', 7.2,9.9,14.4, 1.4));
+  n.add(cyl(1.3,2.4,'y', 7.2,6.9,14.4));
+  n.add(pipe([[7.2,10.5,14.4],[8,15,16],[8,26,14],[7,32.5,9],[5,35,0],[4,34.8,-3.7]], .25, 64), {color:0xb06a35, metal:.9});
+  const Pe = mk('escape', {color:0x6e5443, metal:.6, rough:.65, sect:0xb4552d});
+  const e = piece(Pe, {e:[0,4,30]});
+  for(const x of [-14.4,0,14.4]){
+    e.add(box(3.2,3.2,.6, x,20.2,8.7));
+    e.add(pipe([[x,20.2,8.7],[x,20.1,10.6],[x*.82,19.9,11.8],[x*.6,19.6,12.4]], 1.1, 24));
+  }
+  e.add(pipe([[-10,19.6,12.5],[0,19.5,12.5],[10,19.6,12.5]], 1.35, 30));
+  e.add(pipe([[-8,19.5,12.5],[-12,17.5,14.5],[-14,11,17.3],[-15,3,18.2],[-17,-3,17.5],[-22,-4,15]], 1.4, 60));
+}
+
+/* ---------- Encendido (posiciones estimadas salvo las bujías) ---------- */
+const DIST = {x:-7.2, z:10.4, capY:15.2};
+const towerPos = i => { const a = FIRE[i]/2*DEG; return [DIST.x + 1.6*Math.sin(a), DIST.capY+1.5, DIST.z + 1.6*Math.cos(a)]; };
+{
+  const P = mk('distribuidor', {...ALU}), d = piece(P, {e:[-1,0,26]});
+  d.add(cyl(.55,8,'y', DIST.x,8.4,DIST.z), STEEL);
+  d.add(exY(gearShape(2.7,2.3,22), 5.5, 6.9).translate(DIST.x,0,DIST.z), DARK);
+  const k = DIST.capY - 14.8;
+  d.add(lathe([[0,10],[1.1,10],[1.1,11.6],[2.2,12.4],[2.2,14.8],[0,14.8]],32).translate(DIST.x,k,DIST.z));
+  d.add(cyl(1.0,2.6,'x', DIST.x+2.6,13.4+k,DIST.z), {...STEEL});        // avance / condensador
+  d.add(tubeRing(2.15,2.5,DIST.capY-.3,DIST.capY,36).translate(DIST.x,0,DIST.z), PAINT(0x5a2c20,0xb4552d));
+  d.add(lathe([[0,DIST.capY],[2.5,DIST.capY],[2.3,DIST.capY+1],[0,DIST.capY+1]],36).translate(DIST.x,0,DIST.z), PAINT(0x5a2c20,0xb4552d));
+  for(let i=0;i<4;i++){ const [x,y,z]=towerPos(i); d.add(cyl(.45,1,'y', x,y-.4,z), PAINT(0x6a3426)); }
+  d.add(cyl(.5,1.3,'y', DIST.x,DIST.capY+1.5,DIST.z), PAINT(0x6a3426));
+  const rot = new THREE.Group(); rot.position.set(DIST.x, DIST.capY-.3, DIST.z); d.anim.add(rot);
+  d.add(box(.6,.5,1.9, 0,0,.95), {color:0xd8b04c, metal:.9}, rot);
+  d.add(cyl(.7,.7,'y'), BLACK, rot);
+  R.rotor = rot;
+  const Pb = mk('bobina', PAINT(0x20262c, 0x77838f)), b = piece(Pb, {e:[-9,2,28]});
+  b.add(cyl(1.9,6,'y', -12.8,14,12));
+  b.add(cyl(1,1,'y', -12.8,17.5,12), PAINT(0x6a3426));
+  b.add(cyl(.45,1.2,'y', -12.8,18.4,12), PAINT(0x6a3426));
+  b.add(box(1.2,3,2.6, -12.8,14,9.9), STEEL);
+  const Pj = mk('bujias', {color:0xd8dbde, metal:.85, rough:.3, sect:0xd9534a});
+  R.plugTips = [];
+  const dir = V(0,PLUG.dy,PLUG.dz).normalize();
+  CYL_X.forEach((x,i) => {
+    const p = piece(Pj, {e:[x*.18,8,-18], tag:'Cilindro '+(i+1)});
+    const q = new THREE.Quaternion().setFromUnitVectors(V(0,1,0), dir);
+    const place = g => g.applyQuaternion(q).translate(x,PLUG.y,PLUG.z);
+    p.add(place(cyl(.12,.8,'y',0,.3,0)));
+    p.add(place(cyl(.7,3.6,'y',0,2.4,0)), {color:0x8b9299});
+    p.add(place(cyl(1.05,1,'y',0,4.7,0,1.05,6)), {color:0x6d747a});
+    p.add(place(lathe([[0,5.2],[.75,5.2],[.55,7.6],[.55,9.2],[0,9.2]],20)), {color:0xf2efe6, metal:.05, rough:.35, sect:0xf2efe6});
+    p.add(place(cyl(.32,1.1,'y',0,9.7,0)));
+    R.plugTips.push(V(x,PLUG.y-.1,PLUG.z+.2));
+  });
+  const Pc = mk('cables', {color:0x15171a, metal:0, rough:.6, sect:0xb92a1c});
+  const c = piece(Pc, {e:[0,42,10]});
+  const end = V(0,PLUG.y,PLUG.z).addScaledVector(dir, 10.4);
+  CYL_X.forEach((x,i) => {
+    const t = towerPos(i);
+    c.add(pipe([t, [t[0],18.4,15], [(t[0]+x)/2,28,13.5], [x,32.3,7], [x,32.2,-1], [x,30,-9], [x,end.y+1.6,end.z-1], [x,end.y,end.z]], .34, 90));
+  });
+  c.add(pipe([[-12.8,19,12],[-12,21.5,14],[-9.5,21,13],[DIST.x,DIST.capY+2.1,DIST.z]], .34, 40));
+}
+
+/* ---------- Lubricación ---------- */
+{
+  const Pb = mk('bombaAceite', {color:0x8f8a74, metal:.75, rough:.4, sect:0xd6a71a});
+  const b = piece(Pb, {e:[0,-22,12]});
+  b.add(cyl(.5,11.6,'y', DIST.x,-.6,DIST.z), STEEL);
+  b.add(cyl(1.8,3,'y', DIST.x,-7.9,DIST.z-.2));
+  b.add(cyl(2,.6,'y', DIST.x,-9.7,DIST.z-.2), DARK);
+  b.add(pipe([[DIST.x,-9.6,9.8],[-5.5,-11,7],[-3,-12.4,3]], .65, 24), DARK);
+  b.add(cyl(2.8,.9,'y', -2.4,-12.9,2.2, 1.8), DARK);
+  const Pf = mk('filtroAceite', PAINT(0x1f4fa0, 0xd6a71a)), f = piece(Pf, {e:[3,-6,24]});
+  f.add(cyl(1.8,1,'z', 1.5,1.5,10.1), {...ALU});
+  f.add(lathe([[0,0],[3,0],[3.3,.5],[3.3,5.4],[2.6,6.3],[0,6.3]],36).rotateX(PI/2).translate(1.5,1.5,10.5));
+  f.add(tubeRing(3.31,3.38,0,1.4,36).rotateX(PI/2).translate(1.5,1.5,13), {color:0xe8e8e8, metal:.2});
+  const Pv = mk('varillaNivel', PAINT(0xd6a71a)), v = piece(Pv, {e:[5,14,22]});
+  v.add(pipe([[11.8,-11,8],[12,-3,11],[12.4,6,11],[12.6,15,11]], .25, 40), STEEL);
+  v.add(new THREE.TorusGeometry(.8,.24,10,24).translate(12.6,15.9,11));
+}
+
+/* ---------- Refrigeración (ventilador Ø 260 medido; radiador estimado) ---------- */
+const PUMP = {y:13.3, z:-31, r:4.2};
+const ALT = {y:24, z:-17, r:3};
+{
+  const Pr = mk('radiador', PAINT(0x20252a, 0x2b7bb9)), r = piece(Pr, {e:[-8,0,-24], shell:false});
+  const x0 = 6.5, x1 = 10.5, xm = 8.5, z0 = -46, z1 = -16, zm = -31;
+  for(let i=0;i<29;i++) r.add(box(x1-x0-.6, 25.6, .28, xm, 14, z0+1+i*1.0));
+  for(let i=0;i<40;i++) r.add(box(x1-x0-1.2, .09, z1-z0-1, xm, 1.7+i*.63, zm), {color:0x4a525a});
+  r.add(box(x1-x0, 2.4, z1-z0, xm, 27.8, zm));
+  r.add(box(x1-x0, 2.4, z1-z0, xm, .2, zm));
+  for(const z of [z0+.2,z1-.2]) r.add(box(x1-x0, 25.6, .4, xm, 14, z), {...DARK});
+  r.add(cyl(1.5,1,'y', xm,29.4,-22, 1.5, 12), STEEL);
+  const Pv = mk('ventilador', PAINT(0xe4e1d6, 0x2b7bb9)), v = piece(Pv, {e:[8,0,-24], moving:true});
+  v.anim.position.set(13.5, PUMP.y, PUMP.z);
+  v.add(cyl(2.8,1.4,'x'));
+  const blade = poly([[-1.2,2.4],[1.2,2.4],[4,9.5],[3,12.6],[-1.6,12.4],[-2.9,9.6]]);
+  for(let i=0;i<8;i++) v.add(exX(blade, -.14, .14).rotateY(.38).rotateX(i/8*TAU));
+  R.fan = [v.anim];
+  const Pb = mk('bombaAgua', {...ALU}), b = piece(Pb, {e:[18,-4,-18]});
+  b.add(cyl(3,3,'x', 17,PUMP.y,PUMP.z));
+  b.add(cyl(.7,9.6,'x', 18.3,PUMP.y,PUMP.z), STEEL);
+  b.add(pipe([[16.8,PUMP.y-2,-30],[16.8,6,-19],[15.4,6,-8.6]], 1.4, 30));
+  const wp = new THREE.Group(); wp.position.set(0,PUMP.y,PUMP.z); b.anim.add(wp);
+  b.add(lathe([[.7,0],[PUMP.r,0],[PUMP.r,.3],[3.1,.75],[PUMP.r,1.2],[PUMP.r,1.5],[.7,1.5],[.7,0]],48).rotateZ(-PI/2).translate(22.25,0,0), PAINT(0x34393f,0x8b97a2), wp);
+  b.add(box(.2,.7,2.8, 23.85,1.8,0), STEEL, wp);
+  R.fan.push(wp);
+  const Pm = mk('mangueras', {color:0x16181b, metal:0, rough:.8, sect:0x2b7bb9});
+  const m = piece(Pm, {e:[-4,14,-30]});
+  m.add(pipe([[-17.6,23.6,-3],[-18.6,29,-6],[-13,32.5,-19],[-1,32,-30],[8.5,31,-33],[8.5,29,-33]], 1.2, 70));
+  m.add(pipe([[8.5,-1,-20],[10,-2.6,-20],[14,0,-25],[16.6,6,-29],[17,10.6,-31]], 1.25, 40));
+  m.add(pipe([[8.5,28.5,-19],[4,29.5,-19],[-2,28,-21],[-3,26,-21]], .3, 40));
+  const Pt = mk('termostato', {...ALU}), t = piece(Pt, {e:[-14,16,-6]});
+  t.add(box(.7,3.6,4, -16.55,21.4,-3));
+  t.add(cyl(1.5,1.8,'x', -17.6,21.5,-3));
+  t.add(cyl(1.2,2,'y', -17.6,22.8,-3));
+  const Pz = mk('vaso', {color:0xdfe7ea, metal:.05, rough:.2, sect:0x2b7bb9}), z = piece(Pz, {e:[-14,12,-26]});
+  z.add(cyl(2.8,7,'y', -3,22.4,-21));
+  z.add(cyl(1.2,.9,'y', -3,26.3,-21, 1.2, 10), BLACK);
+  z.mat.transparent = true; z.mat.opacity = .7;
+}
+
+/* ---------- Alternador, correas, arranque (posiciones estimadas) ---------- */
+const PULLEY_R = 6;
+{
+  const Pa = mk('alternador', {color:0xaeb3b8, metal:.75, rough:.45, sect:0x6b5b95});
+  const a = piece(Pa, {e:[18,14,-16]});
+  const at = g => g.translate(0, ALT.y, ALT.z);
+  a.add(at(lathe([[0,0],[2.8,0],[3.9,.9],[3.9,2.2],[3.3,2.4],[3.3,5],[3.9,5.2],[3.9,6.6],[2.7,7.5],[0,7.5]],40).rotateZ(-PI/2).translate(12,0,0)));
+  for(let i=0;i<14;i++) a.add(at(box(2.5,.55,1, 15.7,3.4,0).rotateX(i/14*TAU)), {color:0x9b6a3f});
+  a.add(at(cyl(.6,4.8,'x', 21.4,0,0)), STEEL);
+  a.add(pipe([[14,21,-14.5],[14,17,-10],[15,14,-8.4]], .6, 20), DARK);
+  const pl = new THREE.Group(); pl.position.set(0,ALT.y,ALT.z); a.anim.add(pl);
+  a.add(lathe([[.6,0],[ALT.r,0],[ALT.r,.25],[2.2,.65],[ALT.r,1.05],[ALT.r,1.35],[2.2,1.75],[ALT.r,2.15],[ALT.r,2.4],[.6,2.4],[.6,0]],36).rotateZ(-PI/2).translate(21.25,0,0), PAINT(0x34393f,0x8b97a2), pl);
+  a.add(box(.2,.5,2, 23.75,1.4,0), STEEL, pl);
+  R.alt = pl;
+  const Pc = mk('correas', {color:0x17191c, metal:0, rough:.85, sect:0x6b5b95});
+  R.belts = [];
+  [[{y:0,z:0,r:PULLEY_R},{y:ALT.y,z:ALT.z,r:2.6},21.9,[22,5,-2]], [{y:ALT.y,z:ALT.z,r:2.6},{y:PUMP.y,z:PUMP.z,r:3.8},23.0,[26,3,-18]]].forEach(([A,B,x,e],i) => {
+    const c = piece(Pc, {e, moving:true, tag: i?'Alternador → bomba de agua':'Cigüeñal → alternador'});
+    const loop = beltLoop(A,B), pts = [];
+    for(let k=0;k<100;k++){ const [y,z]=loop.at(k/100*loop.length); pts.push(V(x,y,z)); }
+    c.add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts,true), 160, .45, 8, true));
+    const marks = [];
+    for(let k=0;k<10;k++){ const m = c.add(new THREE.SphereGeometry(.22,8,6), {color:0x7b838b}); marks.push(m); }
+    R.belts.push({loop, marks, x});
+  });
+  const Ps = mk('arranque', PAINT(0x2a2f35, 0x6b5b95)), s = piece(Ps, {e:[-15,3,19]});
+  s.add(cyl(3,7.5,'x', -11.8,3,12.75));
+  s.add(cyl(1.5,5,'x', -12.4,7,12.75), {...STEEL});
+  s.add(cyl(3.1,1.2,'x', -16.1,3,12.75), {...ALU});
+  s.add(cyl(.55,3,'x', -17.9,3,12.75), STEEL);
+  const pin = new THREE.Group(); pin.position.set(0,3,12.75); s.anim.add(pin);
+  s.add(exX(gearShape(1.25,.85,9), -19.1, -17.9), {...STEEL, color:0x8b9299}, pin);
+  R.pinion = pin;
+}
+
+/* ---------- Comprobación: cada pieza del orden de desarme existe ---------- */
+for(const [,ids] of STEPS) for(const id of ids) if(!PARTS.has(id)) console.error('Falta la pieza', id);
+
+
+for(const pc of PIECES) mergeStatic(pc.anim);
+/* ====== Despiece por pasos ====== */
+for(const pc of PIECES){
+  const idx = [];
+  STEPS.forEach(([,ids],i) => { if(ids.includes(pc.part.id)) idx.push(i); });
+  if(!idx.length) continue;
+  if(['resortes','valvAdm','valvEsc'].includes(pc.part.id))
+    pc.moves = [[idx[0], V(...HEAD_LIFT)], [idx[1], pc.e.clone().setY(pc.part.id==='resortes'?26:8).sub(V(...HEAD_LIFT))]];
+  else pc.moves = [[idx[0], pc.e.clone()]];
+}
+const N = STEPS.length;
+const state = {
+  T:0, target:0, speed:2.4,              // despiece (en pasos)
+  theta:20, playing:false, running:false, rpm:900, slow:.0125,
+  flow:false, xray:false, labels:false,
+  cut:'none', cutPos:.5, flip:false, whole:true,
+  sel:null, selPiece:null, hover:null, isolate:false
+};
+function applyExplode(){
+  for(const pc of PIECES){
+    pc.root.position.set(0,0,0);
+    if(pc.moves) for(const [step, v] of pc.moves){
+      const t = smooth(clamp(state.T - step, 0, 1));
+      if(t) pc.root.position.addScaledVector(v, t);
+    }
+  }
+}
+
+/* ====== Cinemática ====== */
+const phaseOf = i => mod(state.theta - FIRE[i], 720);
+function animate(){
+  const th = state.theta*DEG;
+  R.crank.rotation.x = -th;
+  for(const o of R.spin) o.rotation.x = -th;
+  R.cam.rotation.x = R.camGear.rotation.x = -th/2;
+  R.rotor.rotation.y = th/2;
+  for(const o of R.fan) o.rotation.x = -th*(PULLEY_R/PUMP.r);
+  R.alt.rotation.x = -th*(PULLEY_R/ALT.r);
+  CYL_X.forEach((x,i) => {
+    const a = th + ((i===1||i===2) ? PI : 0);
+    const py = THROW*Math.cos(a), pz = -THROW*Math.sin(a);
+    const tilt = Math.asin(THROW*Math.sin(a)/ROD);
+    const pinY = py + Math.sqrt(ROD*ROD - pz*pz);
+    for(const r of R.rods[i]){ r.anim.position.y = py; r.anim.position.z = pz; r.anim.rotation.x = tilt; }
+    for(const p of R.pistons[i]) p.anim.position.y = pinY;
+  });
+  for(const t of R.train){
+    const h = liftAt(t.v.type, phaseOf(t.v.cyl));
+    t.tap.anim.position.y = CAM.y + CAM.base + h;
+    t.rodp.anim.position.y = h;
+    const a = h/ROCK.push;
+    t.rk.anim.rotation.x = -a;
+    const vl = ROCK.val*a;
+    t.val.anim.position.set(t.v.x, VALVE.y - vl*VALVE.c, VALVE.z - vl*VALVE.s);
+    t.sp.anim.scale.y = (R.springLen - vl)/R.springLen;
+  }
+  const {loop, links, n} = R.chain;
+  const off = -th*2.4;
+  links.forEach((l,i) => {
+    const s = i*loop.length/n + off;
+    const [y,z] = loop.at(s), [y2,z2] = loop.at(s+.1);
+    l.position.set(17.8, y, z);
+    l.rotation.x = Math.atan2(-(y2-y), z2-z);
+  });
+  R.belts.forEach(b => b.marks.forEach((m,i) => {
+    const [y,z] = b.loop.at(i*b.loop.length/10 - th*PULLEY_R);
+    m.position.set(b.x + .28, y, z);
+  }));
+}
+
+/* ====== Gases, chispa y flujos ====== */
+const STROKES = [
+  {name:'Explosión', color:0xff5a1f, text:'La chispa encendió la mezcla: los gases empujan el pistón hacia abajo. Es el único tiempo que entrega fuerza.'},
+  {name:'Escape', color:0x8d949b, text:'La válvula de escape está abierta y el pistón sube barriendo los gases quemados.'},
+  {name:'Admisión', color:0x3b82f6, text:'El pistón baja con la válvula de admisión abierta y aspira la mezcla del carburador.'},
+  {name:'Compresión', color:0xf2b01e, text:'Las dos válvulas cerradas. El pistón sube y comprime la mezcla hasta que ocupa 7,4 veces menos.'}
+];
+const gases = CYL_X.map((x,i) => {
+  const m = new THREE.MeshBasicMaterial({transparent:true, opacity:.35, depthWrite:false, side:THREE.DoubleSide, clippingPlanes:[noPlane]});
+  const g = new THREE.Mesh(new THREE.CylinderGeometry(BORE_R-.08, BORE_R-.08, 1, 40).translate(0,-.5,0), m);
+  g.position.set(x, 18.9, 0); engine.add(g);
+  return g;
+});
+const dotTex = (() => {
+  const c = document.createElement('canvas'); c.width = c.height = 64;
+  const x = c.getContext('2d'), g = x.createRadialGradient(32,32,0,32,32,32);
+  g.addColorStop(0,'rgba(255,255,255,1)'); g.addColorStop(.55,'rgba(255,255,255,.95)'); g.addColorStop(1,'rgba(255,255,255,0)');
+  x.fillStyle = g; x.fillRect(0,0,64,64);
+  return new THREE.CanvasTexture(c);
+})();
+const sparkTex = (() => {
+  const c = document.createElement('canvas'); c.width = c.height = 128;
+  const x = c.getContext('2d'); x.translate(64,64);
+  x.fillStyle = '#fff7c2'; x.shadowColor = '#4aa3ff'; x.shadowBlur = 16;
+  x.beginPath(); for(let i=0;i<18;i++){ const a=i/18*TAU, r=i%2?12:52; x.lineTo(r*Math.cos(a), r*Math.sin(a)); } x.fill();
+  return new THREE.CanvasTexture(c);
+})();
+const sparks = R.plugTips.map(p => {
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({map:sparkTex, transparent:true, depthTest:false}));
+  s.position.copy(p); s.scale.set(3.4,3.4,1); s.visible = false; engine.add(s); return s;
+});
+const flashes = CYL_X.map(x => { const l = new THREE.PointLight(0xff7a2a, 0, 16, 1.6); l.position.set(x,17.9,0); engine.add(l); return l; });
+
+const flows = [];
+function flow(points, color, count, size, active, speed){
+  const curve = new THREE.CatmullRomCurve3(points.map(p=>V(...p)), false, 'catmullrom', .35);
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(count*3),3));
+  const pts = new THREE.Points(geo, new THREE.PointsMaterial({color, map:dotTex, size:size*1.7, transparent:true, depthTest:false, depthWrite:false}));
+  pts.frustumCulled = false; pts.visible = false; pts.renderOrder = 5; engine.add(pts);
+  flows.push({curve, pts, count, active, speed, t:0});
+}
+CYL_X.forEach((x,i) => {
+  const vI = VALVES.find(v=>v.cyl===i && v.type==='I').x, vE = VALVES.find(v=>v.cyl===i && v.type==='E').x;
+  const m = x>0?7.2:-7.2, out = i===0?14.4 : i===3?-14.4 : 0;
+  flow([[22,33,-2.5],[13,39.5,-2.5],[4,40,-3],[0,36,-3.7],[0,29,-3.7],[0,HEAD1,-3.7],[m*.45,22.6,-3.5],[m,21.6,-2.6],[vI,20.6,-1.2],[vI,18.4,-.3],[x,16,-.5],[x,13,0]], 0x2f7df6, 20, .85, () => phaseOf(i)>=360 && phaseOf(i)<545, 1.3);
+  flow([[x,14,.5],[vE,18.4,-.3],[vE,20.3,1.2],[(vE+out)/2,20.5,4],[out,20.2,8.4],[out,19.8,11.6],[-8,19.5,12.5],[-12,17.5,14.5],[-14,11,17.3],[-15,3,18.2],[-17,-3,17.5],[-22,-4,15]], 0x9aa0a6, 26, .9, () => phaseOf(i)>=160 && phaseOf(i)<360, .7);
+});
+const always = () => true;
+/* aceite: cárter → bomba → filtro → galería → cojinetes y balancines */
+flow([[-2.4,-13,2.2],[-5.5,-11,7],[DIST.x,-8,10.2],[DIST.x,-2,10.4],[-3,1,10.6],[1.5,1.5,13],[1.5,3,9],[0,3,4],[0,0,0]], 0xe8a400, 30, .75, always, .3);
+flow([[1.5,3,9],[9,4,4],[MAIN_X[0],2,1],[MAIN_X[0],0,0]], 0xe8a400, 10, .75, always, .5);
+flow([[1.5,3,9],[-9,4,4],[MAIN_X[2],2,1],[MAIN_X[2],0,0]], 0xe8a400, 10, .75, always, .5);
+flow([[1.5,3,9],[0,12,8.6],[0,23,6],[0,ROCK.y,ROCK.z],[-7,ROCK.y,ROCK.z],[-14,ROCK.y,ROCK.z]], 0xe8a400, 28, .7, always, .32);
+flow([[0,ROCK.y,ROCK.z],[7,ROCK.y,ROCK.z],[14.5,ROCK.y,ROCK.z],[15.2,24,6.4],[15.2,8,7],[14,-8,3],[4,-13,0]], 0xe8a400, 32, .7, always, .23);
+/* agua: bomba → block → culata → termostato → radiador → bomba */
+flow([[17,PUMP.y-2,-30],[16.8,6,-19],[15.4,7,-7],[10,11,-5],[0,11,-5],[-13.5,11,-5],[-14,19,-4],[-7,22,-1],[6,22.5,-1],[14,22,-2.5],[0,22.8,-2],[-17.6,21.8,-3],[-17.6,23.6,-3],[-18.6,29,-6],[-13,32.5,-19],[-1,32,-30],[8.5,31,-33],[8.5,15,-36],[8.5,-1,-22],[14,0,-25],[16.6,6,-29],[17,11,-31]], 0x19b5e6, 100, .9, always, .1);
+
+function effects(dt){
+  const assembled = state.T < .02;
+  CYL_X.forEach((x,i) => {
+    const p = phaseOf(i), k = Math.floor(p/180), pis = R.pistons[i][0];
+    const g = gases[i];
+    const top = 18.9, bottom = pis.anim.position.y + COMP_H + .03;
+    g.scale.y = Math.max(.05, top - bottom);
+    const show = assembled && (state.cut!=='none' || state.xray) && PARTS.get('bloque').visible && !state.isolate;
+    g.visible = show;
+    g.material.color.setHex(STROKES[k].color);
+    g.material.opacity = k===0 ? .75 - .45*(p/180) : k===3 ? .25 + .35*((p-540)/180) : .32;
+    const firing = (p >= 710 || p < 14);
+    sparks[i].visible = assembled && firing && (state.playing || state.cut!=='none' || state.xray);
+    flashes[i].intensity = assembled && p < 90 && state.playing ? 220*(1-p/90) : 0;
+  });
+  for(const f of flows){
+    const on = state.flow && assembled && !state.isolate && f.active();
+    f.pts.visible = on;
+    if(!on) continue;
+    f.t += dt*f.speed*(state.playing ? 1 : .0);
+    const a = f.pts.geometry.attributes.position;
+    for(let i=0;i<f.count;i++){ const p = f.curve.getPointAt(mod(f.t + i/f.count, 1)); a.setXYZ(i,p.x,p.y,p.z); }
+    a.needsUpdate = true;
+  }
+}
+
+/* ====== Corte ====== */
+const CUT_RANGE = {x:[-24,26], z:[-48,22], y:[-16,45]};
+const cutValue = () => { const [a,b] = CUT_RANGE[state.cut]; return a + (b-a)*state.cutPos; };
+const tmpBox = new THREE.Box3(), tmpV = V(0,0,0);
+function updateCut(){
+  const on = state.cut!=='none', ax = state.cut;
+  if(on){
+    const s = state.flip ? 1 : -1, v = cutValue();
+    cutPlane.normal.set(ax==='x'?s:0, ax==='y'?s:0, ax==='z'?s:0);
+    cutPlane.constant = -s*v;
+  }
+  for(const pc of PIECES){
+    let plane = on ? cutPlane : noPlane;
+    if(on && state.whole && pc.moving){
+      if(ax!=='x') plane = noPlane;
+      else if(!pc.long){
+        if(pc.cx === undefined){ tmpBox.setFromObject(pc.anim).getCenter(tmpV); pc.cx = tmpV.x - pc.root.position.x; }
+        if((pc.cx + pc.root.position.x - cutValue()) * (state.flip?-1:1) < 1.8) plane = noPlane;
+      }
+    }
+    pc.clipped = plane === cutPlane;
+    for(const m of pc.mats){ m.clippingPlanes[0] = plane; m.userData.u.uCut.value = pc.clipped ? 1 : 0; }
+  }
+  for(const g of gases) g.material.clippingPlanes[0] = on ? cutPlane : noPlane;
+}
+
+/* ====== Apariencia: selección, rayos X, visibilidad ====== */
+function updateLook(){
+  for(const pc of PIECES){
+    const P = pc.part;
+    const selected = state.sel===P && (!state.selPiece || state.selPiece===pc);
+    pc.root.visible = P.visible && (!state.isolate || !state.sel || state.sel===P);
+    const ghost = state.xray && (pc.shell || P.id==='radiador' || P.id==='juntaCul') && !selected;
+    for(const m of pc.mats){
+      const base = P.id==='vaso' && m===pc.mat ? .7 : 1;
+      const op = ghost ? .11 : base;
+      const tr = op < 1;
+      if(m.transparent !== tr){ m.transparent = tr; m.needsUpdate = true; }
+      m.opacity = op; m.depthWrite = !ghost;
+      if(selected && !state.isolate){ m.emissive.setHex(0xd8341f); m.emissiveIntensity = .55; }
+      else if(state.hover===pc){ m.emissive.setHex(0xd8341f); m.emissiveIntensity = .2; }
+      else m.emissive.setHex(0);
+    }
+  }
+}
+
+
+/* ====== Sonido sintetizado con Web Audio ====== */
+const Sound = (() => {
+  let ctx, master, exhaust, lowpass, mech, fanGain, fanFilter, whine, whineGain, pulses, noise, next = 0, count = 0;
+  let enabled = true, volume = .7, want = {running:false, rpm:900, synced:false};
+  function makeBuffer(dur, fn){
+    const n = Math.floor(dur*ctx.sampleRate), b = ctx.createBuffer(1, n, ctx.sampleRate), d = b.getChannelData(0);
+    for(let i=0;i<n;i++) d[i] = fn(i/ctx.sampleRate, i);
+    return b;
+  }
+  function init(){
+    if(ctx) { if(ctx.state==='suspended') ctx.resume(); return true; }
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if(!AC) return false;
+    ctx = new AC();
+    const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 5; comp.connect(ctx.destination);
+    master = ctx.createGain(); master.gain.value = enabled ? volume : 0; master.connect(comp);
+    lowpass = ctx.createBiquadFilter(); lowpass.type = 'lowpass'; lowpass.frequency.value = 900; lowpass.Q.value = .8;
+    const shaper = ctx.createWaveShaper(), curve = new Float32Array(1024);
+    for(let i=0;i<1024;i++){ const x=i/511.5-1; curve[i] = Math.tanh(2.2*x); }
+    shaper.curve = curve;
+    exhaust = ctx.createGain(); exhaust.gain.value = .75;
+    exhaust.connect(shaper); shaper.connect(lowpass); lowpass.connect(master);
+    mech = ctx.createGain(); mech.gain.value = .16; mech.connect(master);
+    /* cuatro explosiones apenas distintas, una por cilindro */
+    pulses = [0,1,2,3].map(k => {
+      let lp = 0;
+      return makeBuffer(.11, t => {
+        lp += .22*((Math.random()*2-1) - lp);
+        const env = Math.exp(-t*(46+k*3)), att = Math.min(1, t*900);
+        return att*env*(.62*Math.sin(TAU*(78+k*5)*t) + .34*Math.sin(TAU*(163+k*9)*t + 1) + .2*Math.sin(TAU*310*t) + 1.1*lp*Math.exp(-t*30));
+      });
+    });
+    noise = makeBuffer(2, () => Math.random()*2-1);
+    const src = ctx.createBufferSource(); src.buffer = noise; src.loop = true;
+    fanFilter = ctx.createBiquadFilter(); fanFilter.type='bandpass'; fanFilter.frequency.value = 600; fanFilter.Q.value = .7;
+    fanGain = ctx.createGain(); fanGain.gain.value = 0;
+    src.connect(fanFilter); fanFilter.connect(fanGain); fanGain.connect(master); src.start();
+    whine = ctx.createOscillator(); whine.type = 'triangle'; whineGain = ctx.createGain(); whineGain.gain.value = 0;
+    whine.connect(whineGain); whineGain.connect(master); whine.start();
+    setInterval(schedule, 30);
+    document.addEventListener('visibilitychange', () => document.hidden ? ctx.suspend() : ctx.resume());
+    return true;
+  }
+  function shot(buffer, when, gain, dest, rate=1){
+    const s = ctx.createBufferSource(), g = ctx.createGain();
+    s.buffer = buffer; s.playbackRate.value = rate; g.gain.value = gain;
+    s.connect(g); g.connect(dest); s.start(when);
+  }
+  let tickBuf;
+  function tick(when, gain, freq=3200){
+    tickBuf ||= makeBuffer(.02, t => Math.exp(-t*420)*(Math.sin(TAU*3100*t) + .6*(Math.random()*2-1)));
+    shot(tickBuf, when, gain, mech, freq/3200);
+  }
+  function fire(cylinder, when, load=1){
+    if(!ctx) return;
+    const t = when ?? ctx.currentTime + .005;
+    shot(pulses[cylinder%4], t, [1,.84,.95,.78][cylinder%4]*load, exhaust, 1 + (Math.random()-.5)*.05);
+    tick(t + .006, .45);
+  }
+  function update(running, rpm, synced){
+    want = {running, rpm, synced};
+    if(!ctx) return;
+    const now = ctx.currentTime, r = (rpm-750)/4450;
+    fanGain.gain.setTargetAtTime(running ? .015 + .11*r*r : 0, now, .1);
+    fanFilter.frequency.setTargetAtTime(350 + rpm*.35, now, .1);
+    whine.frequency.setTargetAtTime(Math.max(40, rpm/60*12), now, .05);
+    whineGain.gain.setTargetAtTime(running && !synced ? .004 + .012*r : 0, now, .08);
+    lowpass.frequency.setTargetAtTime(synced ? 1400 : 520 + rpm*.55, now, .05);
+  }
+  /* programa las explosiones con un poco de anticipación, aparte del dibujo */
+  function schedule(){
+    const {running, rpm, synced} = want;
+    if(!running || synced){ next = 0; return; }
+    const now = ctx.currentTime, r = (rpm-750)/4450, period = 30/rpm;   // 4 cilindros: 2 explosiones por vuelta
+    if(next < now) next = now + .02;
+    while(next < now + .2){
+      const jitter = rpm < 1100 ? (Math.random()-.5)*.0035 : 0;
+      fire(count++ % 4, next + jitter, .72 + .28*r);
+      tick(next + period*.5, .3, 2500);
+      next += period;
+    }
+  }
+  function starter(){
+    if(!ctx) return;
+    const t = ctx.currentTime, o = ctx.createOscillator(), g = ctx.createGain(), lfo = ctx.createOscillator(), lg = ctx.createGain(), f = ctx.createBiquadFilter();
+    o.type = 'sawtooth'; o.frequency.setValueAtTime(90,t); o.frequency.linearRampToValueAtTime(190,t+.18); o.frequency.linearRampToValueAtTime(170,t+.95);
+    lfo.frequency.value = 9; lg.gain.value = 38; lfo.connect(lg); lg.connect(o.frequency);
+    f.type='bandpass'; f.frequency.value = 700; f.Q.value = .9;
+    g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(.32,t+.05); g.gain.setValueAtTime(.32,t+.9); g.gain.linearRampToValueAtTime(0,t+1.05);
+    o.connect(f); f.connect(g); g.connect(master); o.start(t); lfo.start(t); o.stop(t+1.1); lfo.stop(t+1.1);
+    tick(t, 2.5, 900);
+    for(let i=0;i<8;i++) shot(pulses[i%4], t+.12+i*.11, .25, exhaust, .75);
+  }
+  function tool(){                           // carraca y golpe metálico al desarmar
+    if(!ctx || !enabled) return;
+    const t = ctx.currentTime;
+    for(let i=0;i<5;i++) tick(t + i*.038, 1.4, 2100 + i*90);
+    const base = 700 + Math.random()*900;
+    shot(makeBuffer(.35, x => Math.exp(-x*16)*(.5*Math.sin(TAU*base*x) + .3*Math.sin(TAU*base*2.76*x) + .2*Math.sin(TAU*base*5.4*x))), t+.22, .22, master);
+  }
+  return {
+    init, fire, update, starter, tool,
+    get enabled(){ return enabled; },
+    set enabled(v){ enabled = v; if(ctx) master.gain.setTargetAtTime(v?volume:0, ctx.currentTime, .03); },
+    set volume(v){ volume = v; if(ctx && enabled) master.gain.setTargetAtTime(v, ctx.currentTime, .03); }
+  };
+})();
+
+
+/* ====== Interfaz ====== */
+const info = $('info'), tree = $('tree'), narrow = () => innerWidth <= 900;
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* ---------- Lista de piezas ---------- */
+const rows = new Map();
+for(const [key,[label,color]] of Object.entries(SYSTEMS)){
+  const h = document.createElement('h3'); h.innerHTML = `<i style="background:${color}"></i>${label}`; tree.append(h);
+  const group = [];
+  for(const P of PARTS.values()){
+    if(P.sys!==key) continue;
+    const row = document.createElement('div'); row.className = 'row';
+    const cb = document.createElement('input'); cb.type='checkbox'; cb.checked = true; cb.id = 'v-'+P.id; cb.setAttribute('aria-label','Mostrar '+P.name);
+    const b = document.createElement('button'); b.className = 'nm'; b.textContent = P.name + (P.pieces.length>1 && P.id!=='correas' ? ` (${P.pieces.length})` : ''); b.title = P.name;
+    cb.onchange = () => { P.visible = cb.checked; updateLook(); };
+    b.onclick = () => { select(P); if(narrow()) toggleList(false); };
+    row.append(cb,b); tree.append(row); rows.set(P.id,{row,h,name:P.name.toLowerCase()}); group.push(row);
+  }
+  h.group = group;
+}
+const fold = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+$('search').oninput = e => {
+  const q = fold(e.target.value.trim());
+  for(const {row,name} of rows.values()) row.hidden = q && !fold(name).includes(q);
+  tree.querySelectorAll('h3').forEach(h => h.hidden = h.group.every(r=>r.hidden));
+};
+function toggleList(v){
+  const open = v ?? !$('list').classList.contains('open');
+  $('list').classList.toggle('open', open); $('bList').setAttribute('aria-pressed', open); layout();
+}
+$('bList').onclick = () => toggleList();
+
+/* ---------- Ficha ---------- */
+const ABOUT = `
+  <button class="x" aria-label="Cerrar ficha">×</button>
+  <div class="sys">Ficha técnica</div><h2>Fiat 600 S · 1980</h2>
+  <p>Versión argentina, con el motor atrás, longitudinal y refrigerado por agua.</p>
+  <dl><dt>Motor</dt><dd>4 cilindros en línea, OHV, 8 válvulas</dd><dt>Cilindrada</dt><dd>843 cm³</dd><dt>Diámetro × carrera</dt><dd>65 × 63,5 mm</dd><dt>Compresión</dt><dd>7,4 : 1</dd><dt>Potencia</dt><dd>32 CV DIN a 4.800 rpm</dd><dt>Alimentación</dt><dd>carburador de 28 mm</dd><dt>Encendido</dt><dd>batería y distribuidor, 1-3-4-2</dd><dt>Caja</dt><dd>4 marchas, tracción trasera</dd></dl>
+  <h3>Cómo usarlo</h3>
+  <p>Arrastrá para girar, rueda o pellizco para acercar, botón derecho o dos dedos para desplazar. Tocá una pieza para ver qué es.</p>
+  <p>Teclado: <b>espacio</b> mueve o detiene, <b>D</b> desarma, <b>A</b> arma, <b>Esc</b> quita la selección.</p>
+  <h3>Qué tan fiel es a escala</h3>
+  <p><b>Cotas de manual:</b> diámetro y carrera, muñones de bancada (50,8 mm) y de biela (40 mm), cabezas de válvula (27 y 25 mm) y vástago (7 mm).</p>
+  <p><b>Medido sobre los dibujos del manual, con un margen de unos milímetros:</b> paso entre cilindros (72 mm), largo de biela, pistón, alturas de block y culata, árbol de levas, varillas, balancines, válvulas inclinadas unos 13°, volante, filtro de aire y ventilador.</p>
+  <p><b>Estimado:</b> radiador, alternador, burro, distribuidor, bobina, poleas, correas, mangueras, cables, contornos de fundición, conductos internos y cámaras de combustión.</p>
+  <p class="note">El manual es el del Fiat 850, que comparte diámetro y carrera. El 600 S usa block del 133 y cambia cosas como el alternador, el radiador y el filtro de aceite, así que puede haber diferencias. No sirve para fabricar repuestos. Los valores marcados "ref." son de manuales del 600 anterior; confirmalos en el manual de tu auto antes de tocar nada.</p>
+  <p class="note">Fuentes: <a href="https://www.manualslib.com/manual/3864382/Fiat-850-Coupe-1968.html" target="_blank" rel="noopener">Manual de taller Fiat 850</a>, <a href="https://archivodeautos.blogspot.com/2016/01/fiat-600-s-1977-1982.html" target="_blank" rel="noopener">Archivo de autos</a>, <a href="https://www.monkeymotor.net/2019/03/ficha-tecnica-fiat-600-s.html" target="_blank" rel="noopener">Monkey Motor</a>, <a href="https://www.testdelayer.com.ar/industria/fiat-600-s-sentido-de-giro.htm" target="_blank" rel="noopener">Test del Ayer (sentido de giro)</a>, <a href="https://www.pressreader.com/uk/practical-classics-uk/20181201/281659666027617" target="_blank" rel="noopener">Practical Classics (arquitectura)</a>, <a href="https://es.scribd.com/doc/36087341/Manual-Fiat-600" target="_blank" rel="noopener">Manual Fiat 600</a>.</p>`;
+function showAbout(open=true){
+  info.innerHTML = ABOUT; info.classList.toggle('open', open);
+  info.querySelector('.x').onclick = () => { info.classList.remove('open'); if(!narrow()) info.style.display='none'; layout(); };
+  info.style.display = ''; layout();
+}
+$('bAbout').onclick = () => { if(narrow() && info.classList.contains('open') && !state.sel){ info.classList.remove('open'); layout(); return; } select(null); showAbout(true); };
+
+function select(P, pc=null){
+  state.sel = P; state.selPiece = pc;
+  if(!P) state.isolate = false;
+  rows.forEach((r,id) => r.row.classList.toggle('sel', !!P && id===P.id));
+  if(!P){ updateLook(); showAbout(false); return; }
+  rows.get(P.id).row.scrollIntoView({block:'nearest'});
+  const step = STEPS.findIndex(([,ids]) => ids.includes(P.id));
+  info.innerHTML = `<button class="x" aria-label="Cerrar">×</button>
+    <div class="sys">${SYSTEMS[P.sys][0]}${pc&&pc.tag?' · '+esc(pc.tag):''}</div><h2>${esc(P.name)}</h2>
+    <h3>Qué es</h3><p>${esc(P.what)}</p><h3>Qué hace</h3><p>${esc(P.does)}</p>
+    ${P.data.length?`<h3>Datos</h3><dl>${P.data.map(([a,b])=>`<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('')}</dl>`:''}
+    <h3>Dato de taller</h3><p class="tip">${esc(P.tip)}</p>
+    <div class="acts"><button id="aIso" aria-pressed="${state.isolate}">Ver sola</button><button id="aZoom">Acercar</button><button id="aHide">Ocultar</button></div>
+    ${step>=0?`<p class="note">Sale en el paso ${step+1} de ${STEPS.length} del desarme.</p>`:''}`;
+  info.classList.add('open'); info.style.display='';
+  info.querySelector('.x').onclick = () => select(null);
+  $('aIso').onclick = () => { state.isolate = !state.isolate; $('aIso').setAttribute('aria-pressed',state.isolate); updateLook(); if(state.isolate) focusSel(); else frame(); };
+  $('aZoom').onclick = focusSel;
+  $('aHide').onclick = () => { P.visible = false; $('v-'+P.id).checked = false; state.isolate=false; select(null); };
+  updateLook(); layout();
+  if(state.isolate) focusSel();
+}
+
+/* ---------- Cámara ---------- */
+let tween = null;
+const HOME_DIR = V(1, .62, .85).normalize();
+function radiusFor(T=state.T){ return 43 + 36*smooth(clamp(T/11,0,1)); }
+function centerFor(T=state.T){ return V(0,13,-10).lerp(V(0,19,-6), clamp(T/11,0,1)); }
+let free = {w:800,h:600};
+function distFor(r){
+  const half = Math.tan(camera.fov*DEG/2);
+  const fy = half*free.h/innerHeight, fx = half*camera.aspect*free.w/innerWidth;
+  return r/Math.max(.08, Math.min(fy,fx));
+}
+function fly(target, dist, dir){
+  const d = dir ? dir.clone().normalize() : camera.position.clone().sub(controls.target).normalize();
+  tween = {t:0, p0:camera.position.clone(), q0:controls.target.clone(), p1:target.clone().addScaledVector(d,dist), q1:target.clone()};
+}
+function frame(dir){ state.follow = false; const T = state.target; fly(centerFor(T), distFor(radiusFor(T)), dir); }
+function focusSel(){
+  if(!state.sel) return;
+  const b = new THREE.Box3();
+  for(const pc of state.selPiece && !state.isolate ? [state.selPiece] : state.sel.pieces) b.expandByObject(pc.anim);
+  const s = b.getBoundingSphere(new THREE.Sphere());
+  fly(s.center, Math.max(20, distFor(s.radius*1.15)));
+}
+controls.addEventListener('start', () => tween = null);
+$('bHome').onclick = () => { state.isolate = false; updateLook(); frame(HOME_DIR); };
+
+/* El motor se centra en el espacio libre entre paneles */
+function layout(){
+  const w = innerWidth, h = innerHeight;
+  renderer.setSize(w,h);
+  const top = $('top').getBoundingClientRect().bottom;
+  const dockTop = $('dock').getBoundingClientRect().top;
+  let left = 0, right = w, bottom = dockTop;
+  if(!narrow()){
+    left = $('list').getBoundingClientRect().right;
+    if(info.style.display!=='none') right = info.getBoundingClientRect().left;
+    for(const el of [$('list'), info]){ el.style.top = (top+10)+'px'; el.style.maxHeight = (h-top-22)+'px'; }
+    $('list').style.bottom = '12px'; info.style.bottom = '';
+  } else {
+    info.style.maxHeight = ''; $('list').style.top = (top+6)+'px'; $('list').style.maxHeight = (dockTop-top-12)+'px'; $('list').style.bottom='';
+    info.style.top = (top+6)+'px';
+    if(info.classList.contains('open')) bottom = dockTop;
+  }
+  free = {w:Math.max(200,right-left), h:Math.max(160,bottom-top)};
+  camera.aspect = w/h;
+  camera.setViewOffset(w,h, w/2-(left+right)/2, h/2-(top+bottom)/2, w,h);
+  camera.updateProjectionMatrix();
+}
+let lastSize = '';
+addEventListener('resize', () => { layout(); const s = innerWidth+'x'+(innerWidth>900?innerHeight:0); if(s!==lastSize){ lastSize=s; frame(); } });
+
+/* ---------- Pestañas ---------- */
+document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('#tabs button').forEach(o => o.setAttribute('aria-selected', o===b));
+  document.querySelectorAll('.pane').forEach(p => p.hidden = p.id!==b.dataset.p);
+  layout();
+});
+const openTab = id => $(id).click();
+
+/* ---------- Despiece ---------- */
+let lastStep = 0;
+function stepText(){
+  const T = state.T, dir = state.target < T ? -1 : 1;
+  let k = dir>0 ? Math.ceil(T-1e-4) : Math.floor(T+1e-4)+1;
+  let msg;
+  if(T<=.001) msg = `<b>Motor armado.</b> ${N} pasos para desarmarlo por completo. Usá "Paso ›" para ir de a uno.`;
+  else if(T>=N-.001) msg = `<b>Despiece completo.</b> Tocá cualquier pieza para ver su ficha. "Etiquetas" muestra los nombres.`;
+  else { k = clamp(k,1,N); msg = `<b>Paso ${k} de ${N}:</b> ${dir>0?STEPS[k-1][0]:'armado. Se deshace: '+STEPS[k-1][0].toLowerCase()}.`; }
+  if($('stepText').innerHTML !== msg) $('stepText').innerHTML = msg;
+}
+function goto(t, speed=2.4){
+  if(state.T<.02 && t>0){ setRunning(false); state.playing=false; syncPlay(); }
+  state.target = clamp(t,0,N); state.speed = speed; state.follow = true;
+}
+$('bDis').onclick = () => { Sound.init(); goto(N); };
+$('bAsm').onclick = () => { Sound.init(); goto(0, 2.8); };
+$('bNext').onclick = () => { Sound.init(); goto(Math.floor(state.target+1e-4)+1, 1.3); };
+$('bPrev').onclick = () => { Sound.init(); goto(Math.ceil(state.target-1e-4)-1, 1.3); };
+$('sExp').oninput = e => { if(state.running || state.playing){ setRunning(false); state.playing=false; syncPlay(); } state.T = state.target = e.target.value/1000*N; state.follow = true; };
+
+/* ---------- Cortes ---------- */
+function syncCutUI(){
+  document.querySelectorAll('#cutAxes button').forEach(b => b.setAttribute('aria-pressed', b.dataset.axis===state.cut));
+  $('bFlip').setAttribute('aria-pressed', state.flip);
+  $('sCut').value = state.cutPos*1000; $('sCut').disabled = state.cut==='none';
+}
+const CUT_DIR = {x:V(1,.22,.28), z:V(.28,.22,1), y:V(.4,1,.45)};
+function setCut(axis, value, dir){
+  state.cut = axis;
+  if(value!==undefined && axis!=='none'){ const [a,b]=CUT_RANGE[axis]; state.cutPos = (value-a)/(b-a); }
+  syncCutUI();
+  if(axis!=='none'){ const d = (dir||CUT_DIR[axis]).clone(); if(state.flip) d[axis] *= -1; frame(d); }
+}
+document.querySelectorAll('#cutAxes button').forEach(b => b.onclick = () => { state.flip = false; setCut(b.dataset.axis, {x:10.8,z:0,y:14}[b.dataset.axis]); });
+$('sCut').oninput = e => state.cutPos = e.target.value/1000;
+$('bFlip').onclick = () => { state.flip = !state.flip; setCut(state.cut); };
+$('cWhole').onchange = e => state.whole = e.target.checked;
+const PRESETS = {c1:['x',10.8], c3:['x',-3.6], bores:['z',0], rods:['z',5.9], timing:['x',17.8]};
+document.querySelectorAll('#cutPresets button').forEach(b => b.onclick = () => {
+  state.flip = false; if(state.T>0) goto(0,12);
+  setCut(...PRESETS[b.dataset.pre]);
+});
+
+/* ---------- Funcionamiento ---------- */
+function syncPlay(){
+  $('bPlay').textContent = state.playing ? '❚❚ Detener' : '▶ Mover';
+  $('bStart').textContent = state.running ? 'Apagar motor' : 'Arrancar motor';
+}
+function setRunning(v){
+  if(v===state.running) return;
+  state.running = v; clearTimeout(state.startTimer);
+  if(v){
+    if(state.T>.02) goto(0,14);
+    state.target = 0; state.playing = true;
+    if(Sound.init() && Sound.enabled){ state.cranking = true; Sound.starter(); state.startTimer = setTimeout(()=>{ state.cranking=false; state.boost = 1100; }, 1050); }
+  } else { state.cranking = false; state.boost = 0; state.playing = false; }
+  syncPlay();
+}
+$('bStart').onclick = () => setRunning(!state.running);
+$('bPlay').onclick = () => { Sound.init(); if(state.playing){ state.playing=false; if(state.running) setRunning(false); } else { if(state.T>.02) goto(0,14); state.playing=true; } state.strokeEnd = null; syncPlay(); };
+$('selSlow').onchange = e => state.slow = +e.target.value;
+$('sRpm').oninput = e => { state.rpm = +e.target.value; };
+$('cFlow').onchange = e => { state.flow = e.target.checked; if(state.flow){ setXray(true); if(!state.playing){ state.playing=true; syncPlay(); } } };
+$('cSync').onchange = e => { state.sync = e.target.checked; if(state.sync && state.slow>=1){ state.slow=.0125; $('selSlow').value='0.0125'; } };
+function setXray(v){ state.xray = v; $('bXray').setAttribute('aria-pressed', v); updateLook(); }
+$('bXray').onclick = () => setXray(!state.xray);
+$('bLabels').onclick = () => { state.labels = !state.labels; $('bLabels').setAttribute('aria-pressed', state.labels); };
+
+document.querySelectorAll('#strokes button').forEach(b => b.onclick = () => {
+  Sound.init();
+  const k = +b.dataset.st;
+  if(state.T>0) goto(0,14);
+  setRunning(false);
+  state.flip = false; setCut('x', 10.8, V(1,.14,-.1));
+  state.theta = k*180 + 1; state.strokeEnd = k*180 + 179; state.slow = .0125; $('selSlow').value = '0.0125';
+  state.playing = true; syncPlay();
+  $('runText').innerHTML = `<b>${STROKES[k].name}.</b> ${STROKES[k].text}`;
+});
+
+/* Diagrama de los cuatro tiempos */
+const tl = $('timeline'), tg = tl.getContext('2d');
+const hex = c => '#'+c.toString(16).padStart(6,'0');
+function drawTimeline(){
+  if($('p-run').hidden) return;
+  const dpr = Math.min(devicePixelRatio,2), w = tl.clientWidth, h = tl.clientHeight;
+  if(tl.width !== Math.round(w*dpr)){ tl.width = Math.round(w*dpr); tl.height = Math.round(h*dpr); }
+  tg.setTransform(dpr,0,0,dpr,0,0); tg.clearRect(0,0,w,h);
+  const css = getComputedStyle(document.documentElement), ink = css.getPropertyValue('--ink').trim(), muted = css.getPropertyValue('--muted').trim();
+  const x0 = 44, W = w-x0-2, rh = (h-16)/4;
+  tg.font = '600 13px "Barlow Condensed", sans-serif'; tg.textBaseline = 'middle';
+  for(let i=0;i<4;i++){
+    const y = i*rh;
+    tg.fillStyle = ink; tg.textAlign='left'; tg.fillText('Cil. '+(i+1), 2, y+rh/2);
+    for(let s=-4;s<8;s++){
+      const a = FIRE[i] + s*180, b = a+180, k = mod(s,4);
+      const l = Math.max(0,a), r = Math.min(720,b); if(r<=l) continue;
+      tg.fillStyle = hex(STROKES[k].color);
+      tg.fillRect(x0 + l/720*W, y+1, (r-l)/720*W-1, rh-2);
+      if((r-l)/720*W > 56){ tg.fillStyle = '#10151a'; tg.textAlign='center'; tg.fillText(STROKES[k].name, x0+(l+r)/1440*W, y+rh/2+.5); }
+    }
+  }
+  tg.fillStyle = muted; tg.textAlign='center';
+  for(let d=0;d<=720;d+=180) tg.fillText(d+'°', clamp(x0+d/720*W, x0+10, w-14), h-7);
+  const cx = x0 + mod(state.theta,720)/720*W;
+  tg.fillStyle = ink; tg.fillRect(cx-1.25, 0, 2.5, h-14);
+  tl.setAttribute('aria-valuenow', Math.round(mod(state.theta,720)));
+}
+function scrub(e){
+  const r = tl.getBoundingClientRect();
+  state.theta = clamp((e.clientX - r.left - 44)/(r.width-46), 0, .9999)*720;
+}
+tl.onpointerdown = e => { if(state.T>0) goto(0,14); setRunning(false); state.playing=false; state.strokeEnd=null; syncPlay(); tl.setPointerCapture(e.pointerId); scrub(e); tl.onpointermove = scrub; };
+tl.onpointerup = tl.onpointercancel = () => tl.onpointermove = null;
+tl.onkeydown = e => { const d = e.key==='ArrowRight'?5 : e.key==='ArrowLeft'?-5 : 0; if(d){ e.preventDefault(); state.playing=false; syncPlay(); state.theta = mod(state.theta+d,720); } };
+
+/* ---------- Sonido ---------- */
+$('bSnd').onclick = () => { Sound.init(); Sound.enabled = !Sound.enabled; $('bSnd').setAttribute('aria-pressed',Sound.enabled); $('bSnd').textContent = Sound.enabled?'Sonido activado':'Sonido silenciado'; };
+$('sVol').oninput = e => Sound.volume = e.target.value/100;
+const rev = v => { state.revving = v; if(v && !state.running) setRunning(true); };
+$('bRev').onpointerdown = e => { e.preventDefault(); $('bRev').setPointerCapture(e.pointerId); rev(true); };
+$('bRev').onpointerup = $('bRev').onpointercancel = () => rev(false);
+$('bRev').onkeydown = e => { if(e.key===' '||e.key==='Enter'){ e.preventDefault(); e.stopPropagation(); rev(true); } };
+$('bRev').onkeyup = $('bRev').onblur = () => rev(false);
+
+/* ---------- Selección en 3D ---------- */
+const ray = new THREE.Raycaster(), mouse = new THREE.Vector2(), tip = $('tip');
+function pick(e){
+  mouse.set(e.clientX/innerWidth*2-1, -(e.clientY/innerHeight)*2+1);
+  ray.setFromCamera(mouse, camera);
+  const hits = ray.intersectObjects(PIECES.filter(p=>p.root.visible).map(p=>p.root), true);
+  let ghost = null;
+  for(const h of hits){
+    const pc = h.object.userData.piece;
+    if(!pc || (pc.clipped && cutPlane.distanceToPoint(h.point) < -.01)) continue;
+    if(h.object.material.opacity < .3){ ghost ||= pc; continue; }
+    return pc;
+  }
+  return ghost;
+}
+let down = null, moveEvent = null;
+const cv = renderer.domElement;
+cv.addEventListener('pointerdown', e => { down = {x:e.clientX, y:e.clientY, b:e.button}; tip.style.display='none'; });
+cv.addEventListener('pointerup', e => {
+  if(down && down.b===0 && Math.hypot(e.clientX-down.x, e.clientY-down.y) < 6){
+    const pc = pick(e);
+    select(pc ? pc.part : null, pc);
+  }
+  down = null;
+});
+cv.addEventListener('pointermove', e => { if(e.pointerType==='mouse') moveEvent = e; });
+cv.addEventListener('pointerleave', () => { moveEvent = null; state.hover = null; tip.style.display='none'; updateLook(); });
+function hover(){
+  if(!moveEvent || down) return;
+  const e = moveEvent; moveEvent = null;
+  const pc = pick(e);
+  if(pc !== state.hover){ state.hover = pc; updateLook(); }
+  if(pc){ tip.textContent = pc.part.name + (pc.tag?' · '+pc.tag:''); tip.style.display='block'; tip.style.left = Math.min(e.clientX+14, innerWidth-tip.offsetWidth-6)+'px'; tip.style.top = (e.clientY+14)+'px'; }
+  else tip.style.display='none';
+}
+
+/* ---------- Etiquetas ---------- */
+const labelBox = $('labels'), labelEls = new Map();
+function drawLabels(){
+  if(!state.labels){ if(labelBox.childElementCount){ labelBox.textContent=''; labelEls.clear(); } return; }
+  const placed = [];
+  const order = [...PARTS.values()].sort((a,b) => (b===state.sel) - (a===state.sel));
+  for(const P of order){
+    let el = labelEls.get(P);
+    if(!el){ el = document.createElement('div'); el.className='lbl'; el.textContent = P.name.replace(/ \(.*\)/,''); labelBox.append(el); labelEls.set(P,el); el.w = el.offsetWidth; }
+    const pc = P.pieces[0];
+    if(!pc.root.visible){ el.style.display='none'; continue; }
+    if(!pc.center){ const b = new THREE.Box3().setFromObject(pc.anim); pc.center = b.getCenter(V(0,0,0)).sub(pc.root.position); }
+    tmpV.copy(pc.center).add(pc.root.position).project(camera);
+    const x = (tmpV.x+1)/2*innerWidth, y = (1-tmpV.y)/2*innerHeight, w = el.w+6;
+    const hit = placed.some(p => Math.abs(p.x-x) < (p.w+w)/2 && Math.abs(p.y-y) < 19);
+    el.style.display = hit || tmpV.z>1 ? 'none' : '';
+    if(!hit){ placed.push({x,y,w}); el.style.left = x+'px'; el.style.top = y+'px'; }
+  }
+}
+
+/* ---------- Teclado ---------- */
+addEventListener('keydown', e => {
+  if(e.target.matches('input,select,textarea') || e.ctrlKey || e.metaKey) return;
+  if(e.key==='Escape') select(null);
+  else if(e.key===' ' && !e.target.matches('button')){ e.preventDefault(); $('bPlay').click(); }
+  else if(e.key==='d'||e.key==='D') $('bDis').click();
+  else if(e.key==='a'||e.key==='A') $('bAsm').click();
+});
+
+/* ====== Bucle principal ====== */
+const clock = new THREE.Clock();
+let prevR = null, stepMark = 0;
+function loop(){
+  const dt = Math.min(clock.getDelta(), .05);
+
+  if(state.T !== state.target){
+    const d = state.target - state.T;
+    state.T = Math.abs(d) <= state.speed*dt ? state.target : state.T + Math.sign(d)*state.speed*dt;
+  }
+  if(Math.floor(state.T+.5) !== stepMark){ stepMark = Math.floor(state.T+.5); if(state.speed<10) Sound.tool(); }
+  applyExplode();
+
+  /* la cámara se aleja o acerca a medida que el motor se abre o se cierra */
+  const r = radiusFor();
+  if(state.follow && prevR!==null && Math.abs(r-prevR)>1e-5 && !tween){
+    const c = centerFor();
+    const off = camera.position.clone().sub(controls.target).multiplyScalar(r/prevR);
+    controls.target.lerp(c, .08); camera.position.copy(controls.target).add(off);
+  }
+  prevR = r;
+
+  /* régimen */
+  if(state.running && !state.cranking){
+    if(state.revving) state.rpm = Math.min(5200, state.rpm + 2600*dt);
+    else if(state.wasRev && state.rpm>900) state.rpm = Math.max(900, state.rpm - 1900*dt);
+    state.wasRev = state.revving || (state.wasRev && state.rpm>900);
+    state.boost = Math.max(0, (state.boost||0) - 1500*dt);
+  }
+  const rpm = state.cranking ? 250 : Math.min(5200, state.rpm + (state.running ? (state.boost||0) : 0));
+  if(state.running){ $('sRpm').value = state.rpm; }
+  const out = Math.round(rpm/10)*10 + ' rpm'; if($('rpmOut').textContent !== out) $('rpmOut').textContent = out;
+
+  const synced = state.sync && state.slow < 1;
+  if(state.playing && state.T < .02){
+    const prev = state.theta;
+    let next = prev + rpm*6*state.slow*dt;
+    if(state.strokeEnd!=null && next >= state.strokeEnd){ next = state.strokeEnd; state.playing = false; state.strokeEnd = null; syncPlay(); }
+    if(synced) for(let i=0;i<4;i++){ const a = mod(prev-FIRE[i],720), b = a + (next-prev); if(b >= 720) Sound.fire(i); }
+    state.theta = mod(next, 720);
+  }
+  Sound.update(state.running && !state.cranking, rpm, synced);
+
+  animate(); effects(dt); updateCut(); hover(); stepText();
+  if(document.activeElement !== $('sExp')) $('sExp').value = state.T/N*1000;
+
+  R.pinion.rotation.x = state.cranking ? clock.elapsedTime*30 : 0;
+  if(tween){
+    tween.t = Math.min(1, tween.t + dt*1.6); const k = smooth(tween.t);
+    controls.target.lerpVectors(tween.q0, tween.q1, k);
+    /* gira alrededor del motor en vez de atravesarlo */
+    const a = tween.p0.clone().sub(tween.q0), b = tween.p1.clone().sub(tween.q1);
+    const q = new THREE.Quaternion().setFromUnitVectors(a.clone().normalize(), b.clone().normalize());
+    const dir = a.clone().normalize().applyQuaternion(new THREE.Quaternion().slerp(q, k));
+    camera.position.copy(controls.target).addScaledVector(dir, a.length() + (b.length()-a.length())*k);
+    if(tween.t===1) tween = null;
+  }
+  ground.position.y = -11 - 34*clamp(state.T/N*1.4,0,1);
+  controls.update();
+  renderer.render(scene, camera);
+  drawLabels(); drawTimeline();
+}
+
+const ground = (() => {
+  const c = document.createElement('canvas'); c.width = c.height = 128;
+  const x = c.getContext('2d'), g = x.createRadialGradient(64,64,4,64,64,64);
+  g.addColorStop(0,'rgba(0,0,0,.33)'); g.addColorStop(1,'rgba(0,0,0,0)'); x.fillStyle=g; x.fillRect(0,0,128,128);
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(90,75), new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c), transparent:true, depthWrite:false}));
+  m.rotation.x = -PI/2; scene.add(m); return m;
+})();
+
+showAbout(false);
+if(narrow()) info.classList.remove('open');
+layout(); syncCutUI(); syncPlay(); updateLook();
+camera.position.copy(centerFor()).addScaledVector(HOME_DIR, distFor(radiusFor()));
+controls.target.copy(centerFor());
+lastSize = innerWidth+'x'+(innerWidth>900?innerHeight:0);
+animate();
+renderer.setAnimationLoop(loop);
+window.__ready = true;
+$('loading').remove();
+window.__dbg = {renderer, state, PARTS, PIECES, select, setCut, goto, frame, setRunning, V, camera, controls};
+
+</script>
+</body>
+</html>
