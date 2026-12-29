@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zanella 50 V — Motor 2 tiempos en 3D</title>
+<style>/*CSS*/</style>
+</head>
+<body data-mode="explorar">
+<header class="top">
+  <div class="brand"><b>Zanella 50 V</b><span>Motor 2 tiempos · 49,6 cm³</span></div>
+  <nav aria-label="Modo">
+    <button data-mode="explorar" class="on">Explorar</button>
+    <button data-mode="despiece">Despiece</button>
+    <button data-mode="corte">Corte</button>
+    <button data-mode="func">Funcionamiento</button>
+  </nav>
+  <div class="toggles"><button id="toggle-list">Piezas</button><button id="toggle-info">Ficha</button></div>
+</header>
+
+<aside id="left">
+  <input id="search" type="search" placeholder="Buscar pieza…" aria-label="Buscar pieza">
+  <div id="list"></div>
+</aside>
+
+<main id="view">
+  <div id="labels"></div>
+  <div id="tip" hidden></div>
+  <div id="loading">Armando el motor…</div>
+  <div class="views" aria-label="Vistas">
+    <button data-view="iso">3/4</button><button data-view="volante">Volante</button><button data-view="embrague">Embrague</button><button data-view="arriba">Arriba</button><button data-view="frente">Frente</button>
+  </div>
+  <div class="legend"><span style="--c:#38b6ff">mezcla fresca</span><span style="--c:#2f62ff">comprimida</span><span style="--c:#ffb02e">combustión</span><span style="--c:#8f7f70">gas quemado</span></div>
+</main>
+
+<aside id="info" aria-live="polite"></aside>
+
+<footer id="dock">
+  <div class="panel p-explorar">
+    <button class="play">Hacer andar</button>
+    <label class="chk"><input type="checkbox" id="ghost"> Carcasas transparentes</label>
+    <span class="hint">Arrastrá para girar · rueda o pellizco para acercar · tocá una pieza para ver su ficha</span>
+  </div>
+
+  <div class="panel p-despiece">
+    <div class="row">
+      <button id="disassemble" class="accent">Desarmar todo</button>
+      <button id="assemble">Armar todo</button>
+      <input id="explode" type="range" min="0" max="1000" value="0" aria-label="Nivel de despiece">
+      <label class="chk"><input type="checkbox" id="labelsChk" checked> Nombres</label>
+    </div>
+    <div class="row step">
+      <button id="prev" aria-label="Paso anterior">‹ Anterior</button>
+      <div class="steptxt"><small id="stepnum"></small><b id="steptitle"></b><span id="steptext"></span></div>
+      <button id="next" class="accent">Siguiente ›</button>
+    </div>
+  </div>
+
+  <div class="panel p-corte">
+    <div class="row">
+      <div class="seg"><button data-axis="z" class="on">Longitudinal</button><button data-axis="y">Horizontal</button><button data-axis="x">Transversal</button></div>
+      <input id="secpos" type="range" min="-78" max="80" step="0.2" value="0" aria-label="Posición del corte">
+      <button id="flip">Ver la otra mitad</button>
+      <button class="play">Hacer andar</button>
+    </div>
+  </div>
+
+  <div class="panel p-func">
+    <div class="dialbox"><svg id="dial" viewBox="0 0 120 122" aria-label="Diagrama de distribución"></svg><output id="deg">0°</output>
+      <div class="key"><span style="--c:#d9b28c">escape</span><span style="--c:#4f9dff">transf.</span><span style="--c:#7fe0c0">admisión</span></div></div>
+    <div class="phase">
+      <div class="ph"><small>Arriba del pistón</small><b id="ph-top"></b></div>
+      <div class="ph"><small>Abajo, en el cárter</small><b id="ph-bot"></b></div>
+      <p id="ph-txt"></p>
+      <div class="row jumps"><button data-jump="325">Admisión</button><button data-jump="348">Encendido</button><button data-jump="70">Trabajo</button><button data-jump="122">Escape</button><button data-jump="180">Barrido</button></div>
+    </div>
+    <div class="sliders">
+      <div class="row"><button class="play">Pausa</button><div class="seg"><button data-flow="side" class="on">De costado</button><button data-flow="top">De arriba</button></div></div>
+      <label>Ángulo del cigüeñal <input id="angle" type="range" min="0" max="359" value="0"></label>
+      <label>Cámara lenta <output id="speedv">90°/s</output><input id="speed" type="range" min="10" max="900" step="10" value="90"></label>
+      <label>Acelerador <output id="rpmv">1400 rpm</output><input id="rpm" type="range" min="800" max="6000" step="100" value="1400"></label>
+      <small id="clutch"></small>
+    </div>
+  </div>
+</footer>
+<script>/*JS*/</script>
+</body>
+</html>
